@@ -83,7 +83,11 @@ a { text-decoration: none; color: inherit; transition: color var(--transition-fa
   top: 0; left: 0; right: 0;
   z-index: 1000;
   padding: 1.2rem 0;
-  transition: all 0.5s ease;
+  transition: transform 0.3s ease, background 0.5s ease, padding 0.5s ease, border-color 0.5s ease, backdrop-filter 0.5s ease;
+}
+
+.site-nav.nav-hidden {
+  transform: translateY(-100%);
 }
 
 .site-nav.scrolled {

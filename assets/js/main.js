@@ -14,12 +14,27 @@ document.addEventListener('DOMContentLoaded', () => {
     cursorGlow.style.top = e.clientY + 'px';
   });
 
-  // ---- Navbar Scroll Effect ----
+  // ---- Navbar Scroll Effect + Auto-hide ----
   const nav = document.querySelector('.site-nav');
   if (nav) {
+    let lastScrollY = 0;
     window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 50);
-    });
+      const currentY = window.scrollY;
+
+      nav.classList.toggle('scrolled', currentY > 50);
+
+      if (currentY > lastScrollY && currentY > 80) {
+        // Scrolling down — hide navbar and close mobile menu if open
+        nav.classList.add('nav-hidden');
+        const collapse = document.querySelector('.navbar-collapse.show');
+        if (collapse) collapse.classList.remove('show');
+      } else {
+        // Scrolling up — show navbar
+        nav.classList.remove('nav-hidden');
+      }
+
+      lastScrollY = currentY;
+    }, { passive: true });
   }
 
   // ---- Scroll Reveal (IntersectionObserver) ----
