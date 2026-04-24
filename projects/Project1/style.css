@@ -275,22 +275,53 @@ html, body {
 }
 
 @media (max-width: 767px) {
-  html, body {
-    overflow-y: auto;
-    height: auto;
-    min-height: 100vh;
+  html {
+    height: 100%;
     position: relative;
+  }
+  body {
+    min-height: 100%;
+    height: auto;
+    position: relative;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
   }
   .wrapper {
     position: relative;
     top: auto; left: auto; right: auto; bottom: auto;
-    margin: 40px auto 0;
-    height: 580px;
+    margin: 20px auto;
+    width: 300px;
+    height: 510px;
     overflow: visible;
+    flex-shrink: 0;
+  }
+  .wrapper .plant {
+    bottom: auto;
+    top: 95px;
+  }
+  .wrapper .pot {
+    bottom: auto;
+    top: 243px;
+  }
+  .wrapper .text {
+    top: 335px;
+    width: 300px;
+    left: 0;
+    right: auto;
+    font-size: 30px;
+  }
+  .download-section {
+    position: absolute;
+    top: 455px;
+    left: 0;
+    right: 0;
+    margin-top: 0;
   }
   .whitespace {
-    position: relative;
-    height: 40px;
+    display: none;
   }
 }
 
@@ -298,9 +329,9 @@ html, body {
   .wrapper .text {
     font-size: 26px;
     width: 280px;
-    left: -15px;
+    left: 10px;
   }
   .download-section {
-    margin-top: 455px;
+    top: 435px;
   }
 }
