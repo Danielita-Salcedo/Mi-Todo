@@ -96,6 +96,14 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  // ---- Fix bfcache black screen on back/forward navigation ----
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) {
+      document.body.style.transition = '';
+      document.body.style.opacity = '1';
+    }
+  });
+
   // ---- Active nav link ----
   const currentPage = window.location.pathname.split('/').pop() || 'index.html';
   document.querySelectorAll('.nav-link-item').forEach(link => {
