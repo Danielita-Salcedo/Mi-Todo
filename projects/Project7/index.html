@@ -114,8 +114,6 @@
     }
     .next-btn:hover { background: rgba(232,160,191,0.08); }
     .next-btn.visible { display: inline-block; }
-
-    /* Results */
     .result-box { text-align: center; display: none; }
     .result-score {
       font-size: clamp(3rem, 10vw, 4.5rem);
@@ -152,7 +150,6 @@
 <body>
   <h1>¿Qué tanto me conoces?</h1>
   <p class="subtitle">Un pequeño quiz sobre nosotros ♡</p>
-
   <div class="quiz-box">
     <div id="quizArea">
       <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
@@ -169,11 +166,12 @@
       <button class="retry-btn" onclick="restart()">Intentar de nuevo ↺</button>
     </div>
   </div>
-
   <script>
-    const questions = [
+    const QUESTIONS_PER_ROUND = 10;
+
+    const allQuestions = [
       {
-        q: '¿Qué frase fue la que cambió todo entre nosotros?',
+        q: '¿Qué frase fue la que lo cambió todo entre nosotros?',
         options: ['"Holaa, ese es el parque del Sanfra, no?"', '"¿Me puedes dar tu número?"', '"¿Qué estudias?"', '"Hola, ¿cómo te llamas?"'],
         correct: 0,
         feedback: 'Esa frase lo cambió todo. Desde ese momento, mi mundo empezó a cambiar.'
@@ -194,26 +192,174 @@
         q: '¿Qué día de la semana es mi favorito desde que te conozco?',
         options: ['Lunes', 'Miércoles', 'Viernes', 'Sábado'],
         correct: 3,
-        feedback: 'Los sábados — porque sé que te voy a ver en la iglesia, y eso hace que toda la semana valga.'
+        feedback: 'Los sábados — porque sé que te voy a ver, y eso hace que toda la semana valga.'
       },
       {
-        q: '¿Qué carrera estudias tú?',
+        q: '¿Qué carrera estudias?',
         options: ['Medicina', 'Derecho', 'Psicología', 'Ingeniería'],
         correct: 1,
         feedback: 'Derecho — y se nota, porque derribaste todas mis reglas sin esfuerzo.'
+      },
+      {
+        q: '¿Por cual parque te escribí?',
+        options: ['El Parque Nacional', 'El Parque Central', 'El Parque del Sanfra', 'El Parque del Amor'],
+        correct: 2,
+        feedback: 'El Sanfra — el lugar que sin saberlo, cambió todo.'
+      },
+      {
+        q: '¿Cómo me firmo en la carta que te escribí?',
+        options: ['"Tu eterno"', '"Tu wofcito ♡"', '"Tu amor"', '"Tu todo"'],
+        correct: 1,
+        feedback: '"Tu wofcito ♡" — siempre, sin importar nada.'
+      },
+      {
+        q: '¿Qué fue lo primero que noté de ti?',
+        options: ['Tu forma de hablar', 'Tu sentido del humor', 'Tu sonrisa y tus ojos', 'Tu elegancia'],
+        correct: 2,
+        feedback: 'Tu sonrisa y tus ojos — dicen más de lo que crees, y fueron lo primero que vi en ti.'
+      },
+      {
+        q: '¿A qué comparé la sensación de hablar contigo durante las primeras semanas?',
+        options: ['A volar', 'A soñar despierto', 'A respirar', 'A escuchar música'],
+        correct: 2,
+        feedback: '"Contigo hablar se sentía como respirar." — natural, necesario, sin esfuerzo.'
+      },
+      {
+        q: '¿Qué red social usamos como excusa para coquetear al principio?',
+        options: ['TikTok', 'Twitter', 'Instagram', 'Snapchat'],
+        correct: 2,
+        feedback: 'Instagram — subíamos fotos juntos, discutíamos cuál quedaba mejor... era solo una excusa para estar cerca. ♡'
+      },
+      {
+        q: '¿Cómo se llama el primer capítulo de nuestra historia?',
+        options: ['"El comienzo"', '"El primer día"', '"El clic"', '"Todo empezó"'],
+        correct: 2,
+        feedback: '"El clic" — porque en ese primer momento algo hizo clic entre los dos, y ya no hubo vuelta atrás.'
+      },
+      {
+        q: '¿Cuántos días llevamos juntos aproximadamente según el sitio?',
+        options: ['Más de 100', 'Más de 180', 'Más de 240', 'Más de 365'],
+        correct: 2,
+        feedback: 'Más de 240 días — y cada uno ha valido más que el anterior.'
+      },
+      {
+        q: '¿Cómo empieza la salutación de la carta que te escribí?',
+        options: ['"Danielita,"', '"Mi vida,"', '"Mi amor,"', '"Para ti,"'],
+        correct: 2,
+        feedback: '"Mi amor," — así empieza, porque así es como te pienso.'
+      },
+      {
+        q: '¿Cuál es el último capítulo de nuestra línea de tiempo?',
+        options: ['"El futuro"', '"Para siempre"', '"Construyendo juntos"', '"Ahora y siempre"'],
+        correct: 2,
+        feedback: '"Construyendo juntos" — porque eso es exactamente lo que hacemos cada día.'
+      },
+      {
+        q: '¿Qué frase aparece en la tarjeta decorativa de la sección Nosotros?',
+        options: ['"Tú eres mi todo"', '"Siempre te elegiré"', '"Eras tú. Siempre ibas a ser tú."', '"Desde el principio, tú"'],
+        correct: 2,
+        feedback: '"Eras tú. Siempre ibas a ser tú." — lo supe desde el principio, aunque tardé en decirlo.'
+      },
+      {
+        q: '¿Cuántos capítulos tiene la línea de tiempo de nuestra historia?',
+        options: ['3', '4', '5', '6'],
+        correct: 2,
+        feedback: '5 capítulos — por ahora. Porque nuestra historia todavía se está escribiendo. ♡'
+      },
+      {
+        q: '¿Qué versículo bíblico elegí especialmente para ti?',
+        options: ['Juan 3:16', 'Salmos 23:1', '1 Corintios 13:7', 'Romanos 8:28'],
+        correct: 2,
+        feedback: '"El amor todo lo sufre, todo lo cree, todo lo espera, todo lo soporta." — 1 Corintios 13:7 ♡'
+      },
+      {
+        q: '¿Qué dice la P.D. de la carta que te escribí?',
+        options: ['"Te quiero mucho"', '"Sí, programé esto solo para ti. Porque tú te mereces un universo entero."', '"Pronto habrá más sorpresas"', '"Este es solo el comienzo"'],
+        correct: 1,
+        feedback: 'Porque tú te mereces un universo entero — y este sitio es mi forma de intentar dártelo.'
+      },
+      {
+        q: '¿Qué pregunta tiene el girasol del Proyecto 1 para ti?',
+        options: ['"¿Quieres ser mi novia?"', '"¿Quieres ser mi Danielita para siempre?"', '"¿Me quieres?"', '"¿Serás mía?"'],
+        correct: 1,
+        feedback: '"¿Quieres ser mi Danielita para siempre? 🌷❤️" — la pregunta más importante.'
+      },
+      {
+        q: '¿Qué fue lo "más difícil y más bonito" que hice según nuestra historia?',
+        options: ['Crear este sitio', 'Pedirte tu número', 'Decirte que me gustabas', 'Escribirte la carta'],
+        correct: 2,
+        feedback: 'Decirte que me gustabas — reuní todo el valor del mundo, y valió cada segundo.'
+      },
+      {
+        q: '¿Cómo se llama el capítulo donde nos coqueteábamos con fotos?',
+        options: ['"Primeras señales"', '"Los comienzos"', '"Fotos y coqueteos"', '"Sin decirlo"'],
+        correct: 2,
+        feedback: '"Fotos y coqueteos" — los dos sabíamos lo que pasaba, pero ninguno lo decía. ♡'
+      },
+      {
+        q: '¿Cuántas razones de amor aparecen en la sección "Por qué te amo"?',
+        options: ['3', '4', '5', '6'],
+        correct: 3,
+        feedback: '6 — cinco nombradas y una infinita: "Y mil razones más que descubro cada día."'
+      },
+      {
+        q: '¿Cuál es la razón número 2 que doy para amarte?',
+        options: ['Tu presencia', 'Tu honestidad', 'Tu corazón', 'Tu inteligencia'],
+        correct: 3,
+        feedback: '"Tu inteligencia — la manera en que piensas, analizas, sientes. Tu mente es tan hermosa como tú."'
+      },
+      {
+        q: '¿Qué frase usé en el timeline para describir lo que siento por nuestro tiempo juntos?',
+        options: ['"Cada día contigo es un regalo"', '"Los mejores momentos de mi vida tienen tu nombre"', '"Tú haces que todo valga"', '"Gracias por existir"'],
+        correct: 1,
+        feedback: '"Los mejores momentos de mi vida tienen tu nombre." — y es completamente verdad.'
+      },
+      {
+        q: '¿Cuántos momentos únicos registra el sitio en la sección Nosotros?',
+        options: ['8', '10', '12', '15'],
+        correct: 2,
+        feedback: '12 momentos únicos — y cada uno guardado con cariño en este sitio.'
+      },
+      {
+        q: '¿Cuál fue el segundo capítulo de nuestra historia?',
+        options: ['"El clic"', '"Las primeras semanas"', '"Conversaciones infinitas"', '"El comienzo"'],
+        correct: 2,
+        feedback: '"Conversaciones infinitas" — horas hablando de todo y de nada, sin darnos cuenta del tiempo.'
+      },
+      {
+        q: '¿Qué versículo bíblico elegí para ti y aparece en la carta?',
+        options: ['Juan 3:16', 'Salmos 23:1', '1 Corintios 13:7', 'Romanos 8:28'],
+        correct: 2,
+        feedback: '"El amor todo lo sufre, todo lo cree, todo lo espera, todo lo soporta." — 1 Corintios 13:7 ♡'
       }
     ];
 
-    let current = 0, score = 0, answered = false;
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    let selected = [], current = 0, score = 0, answered = false;
+
+    function startRound() {
+      selected = shuffle(allQuestions).slice(0, QUESTIONS_PER_ROUND);
+      current = 0;
+      score = 0;
+    }
 
     function render() {
-      const q = questions[current];
-      document.getElementById('questionNum').textContent = `Pregunta ${current + 1} de ${questions.length}`;
+      const q = selected[current];
+      document.getElementById('questionNum').textContent = `Pregunta ${current + 1} de ${QUESTIONS_PER_ROUND}`;
       document.getElementById('questionText').textContent = q.q;
-      document.getElementById('progressFill').style.width = `${(current / questions.length) * 100}%`;
+      document.getElementById('progressFill').style.width = `${(current / QUESTIONS_PER_ROUND) * 100}%`;
       document.getElementById('feedback').textContent = '';
       document.getElementById('nextBtn').classList.remove('visible');
       answered = false;
+
       const area = document.getElementById('optionsArea');
       area.innerHTML = '';
       q.options.forEach((opt, i) => {
@@ -228,7 +374,7 @@
     function selectAnswer(i) {
       if (answered) return;
       answered = true;
-      const q = questions[current];
+      const q = selected[current];
       const btns = document.querySelectorAll('.option');
       btns.forEach(b => b.disabled = true);
       btns[q.correct].classList.add('correct');
@@ -240,7 +386,7 @@
 
     function nextQuestion() {
       current++;
-      if (current >= questions.length) showResult();
+      if (current >= QUESTIONS_PER_ROUND) showResult();
       else render();
     }
 
@@ -248,25 +394,27 @@
       document.getElementById('quizArea').style.display = 'none';
       const rb = document.getElementById('resultBox');
       rb.style.display = 'block';
-      document.getElementById('resultScore').textContent = `${score}/${questions.length}`;
+      document.getElementById('resultScore').textContent = `${score}/${QUESTIONS_PER_ROUND}`;
       const msgs = [
-        'Quizás no me conoces tanto aún — pero eso solo significa que tenemos muchas conversaciones por delante. <em>Y eso me encanta.</em>',
-        'Todavía hay mucho por aprender. Pero tranquila — tengo toda la paciencia del mundo para contártelo todo. <em>♡</em>',
-        'No está mal. Nos falta pasar más tiempo juntos, y eso me parece una razón perfecta. <em>Este es solo el comienzo.</em>',
-        'Casi perfecto. Me conoces bien — y eso me dice que prestas atención, y eso me encanta. <em>♡</em>',
-        'Casi perfecto. Me conoces casi todo — queda poco por descubrir, y eso me emociona. <em>♡</em>',
-        'Perfecto. Lo sabes todo. Eso me dice que prestas atención, y eso me encanta. <em>Eres la indicada.</em>'
+        { max: 2,  text: 'Quizás no me conoces tanto aún — pero eso solo significa que tenemos muchas conversaciones por delante. <em>Y eso me encanta.</em>' },
+        { max: 4,  text: 'Todavía hay mucho por aprender. Pero tranquila — tengo toda la paciencia del mundo para contártelo todo. <em>♡</em>' },
+        { max: 6,  text: 'No está mal. Nos falta pasar más tiempo juntos, y eso me parece una razón perfecta. <em>Este es solo el comienzo.</em>' },
+        { max: 8,  text: 'Casi perfecto. Me conoces bien — y eso me dice que prestas atención. <em>Eso me encanta. ♡</em>' },
+        { max: 9,  text: 'Casi todo bien. Solo te faltó uno — queda poco por descubrir, y eso me emociona. <em>♡</em>' },
+        { max: 10, text: 'Perfecto. Lo sabes todo. Eso confirma lo que ya sospechaba: <em>eres la indicada.</em>' }
       ];
-      document.getElementById('resultMsg').innerHTML = msgs[score] || msgs[0];
+      const msg = msgs.find(m => score <= m.max) || msgs[msgs.length - 1];
+      document.getElementById('resultMsg').innerHTML = msg.text;
     }
 
     function restart() {
-      current = 0; score = 0;
       document.getElementById('quizArea').style.display = 'block';
       document.getElementById('resultBox').style.display = 'none';
+      startRound();
       render();
     }
 
+    startRound();
     render();
   </script>
 </body>
