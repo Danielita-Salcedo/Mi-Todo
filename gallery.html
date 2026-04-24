@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Galería — Para Ti</title>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5EWY0TMFH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-K5EWY0TMFH');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script>
+(function(){
+  var K="parati_analytics";
+  var p=window.location.pathname.split("/").pop()||"index.html";
+  if(!p.endsWith(".html"))p="index.html";
+  var m=/Mobile|Android|iPhone/i.test(navigator.userAgent);
+  try{
+    var d=JSON.parse(localStorage.getItem(K))||{visits:[]};
+    d.visits.push({ts:new Date().toISOString(),page:p,device:m?"Móvil":"Escritorio"});
+    if(d.visits.length>500)d.visits=d.visits.slice(-500);
+    localStorage.setItem(K,JSON.stringify(d));
+  }catch(e){}
+})();
+  </script>
+  <style>
+    .page-hero {
+      padding: 12rem 0 5rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 40% 50% at 85% 20%, rgba(201,168,224,0.08) 0%, transparent 60%),
+        var(--bg-primary);
+    }
+
+    /* ---- GALLERY GRID ---- */
+    .gallery-section { padding: 4rem 0 8rem; }
+
+    .gallery-grid {
+      columns: 3;
+      column-gap: 12px;
+    }
+
+    .gallery-item {
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      break-inside: avoid;
+      margin-bottom: 12px;
+    }
+
+    @media (max-width: 900px) {
+      .gallery-grid { columns: 2; }
+    }
+    @media (max-width: 500px) {
+      .gallery-grid { columns: 1; }
+    }
+
+    .gallery-img { width: 100%; height: auto; display: block; transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1); }
+    .gallery-item:hover .gallery-img { transform: scale(1.04); }
+
+    .gallery-placeholder-bg {
+      width: 100%; height: 100%;
+      display: flex; align-items: center; justify-content: center;
+      transition: transform 0.6s ease;
+    }
+    .gallery-item:nth-child(7n+1) .gallery-placeholder-bg { background: linear-gradient(135deg, #1a0e1a 0%, #2d1a2e 50%, #1e1020 100%); }
+    .gallery-item:nth-child(7n+2) .gallery-placeholder-bg { background: linear-gradient(135deg, #0f1520 0%, #1a2535 100%); }
+    .gallery-item:nth-child(7n+3) .gallery-placeholder-bg { background: linear-gradient(135deg, #1a1015 0%, #2a1520 100%); }
+    .gallery-item:nth-child(7n+4) .gallery-placeholder-bg { background: linear-gradient(135deg, #120f1e 0%, #1e1530 100%); }
+    .gallery-item:nth-child(7n+5) .gallery-placeholder-bg { background: linear-gradient(135deg, #1a1018 0%, #281522 100%); }
+    .gallery-item:nth-child(7n+6) .gallery-placeholder-bg { background: linear-gradient(135deg, #0f1820 0%, #152030 100%); }
+    .gallery-item:nth-child(7n+7) .gallery-placeholder-bg { background: linear-gradient(135deg, #12101a 0%, #1a1525 100%); }
+    .gallery-item:hover .gallery-placeholder-bg { transform: scale(1.07); }
+    .gallery-placeholder-icon { font-size: 2.5rem; opacity: 0.12; pointer-events: none; }
+
+    .gallery-overlay {
+      position: absolute; inset: 0;
+      background: linear-gradient(to top, rgba(10,10,15,0.85) 0%, transparent 60%);
+      opacity: 0; transition: opacity 0.4s ease;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 1.5rem;
+    }
+    .gallery-item:hover .gallery-overlay { opacity: 1; }
+    .gallery-overlay-title { font-family: var(--font-display); font-size: 1.1rem; color: var(--text-primary); font-style: italic; transform: translateY(10px); transition: transform 0.4s ease; }
+    .gallery-item:hover .gallery-overlay-title { transform: translateY(0); }
+
+    /* Empty state */
+    .gallery-empty {
+      grid-column: span 12;
+      padding: 5rem 2rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 1.2rem;
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+    }
+
+    /* Lightbox */
+    .lightbox { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(5,5,10,0.95); z-index: 9999; display: none; backdrop-filter: blur(10px); overflow-y: auto; }
+    .lightbox.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+    @keyframes lightboxIn { from { opacity:0; transform:scale(0.97); } to { opacity:1; transform:scale(1); } }
+    .lightbox-inner { position: relative; display: flex; flex-direction: column; align-items: center; padding: 3rem 0 1.5rem; max-width: 90vw; }
+    .lightbox-img { max-width: min(88vw, 720px); max-height: 72vh; width: auto; height: auto; border-radius: var(--radius); border: 1px solid var(--border); display: block; animation: lightboxIn 0.3s ease forwards; }
+    .lightbox-close { position: absolute; top: 0.5rem; right: 0; background: none; border: none; color: var(--text-secondary); font-size: 1.5rem; cursor: pointer; transition: color 0.2s; line-height: 1; }
+    .lightbox-close:hover { color: var(--accent-rose); }
+    .lightbox-caption { text-align: center; margin-top: 1rem; font-family: var(--font-display); font-style: italic; color: var(--text-secondary); }
+    .lightbox-nav { position: fixed; top: 50%; transform: translateY(-50%); background: rgba(10,10,15,0.75); border: 1px solid var(--border); border-radius: 50%; width: 42px; height: 42px; display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-secondary); font-size: 1.1rem; transition: all 0.2s; z-index: 10000; }
+    .lightbox-nav:hover { border-color: var(--accent-rose); color: var(--accent-rose); }
+    .lightbox-prev { left: 1rem; }
+    .lightbox-next { right: 1rem; }
+
+    /* Filters */
+    .gallery-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem; }
+    .filter-btn { padding: 0.4rem 1.2rem; background: transparent; border: 1px solid var(--border); border-radius: 50px; color: var(--text-muted); font-size: 0.78rem; letter-spacing: 0.1em; text-transform: uppercase; cursor: pointer; transition: all 0.3s; }
+    .filter-btn:hover, .filter-btn.active { border-color: var(--accent-rose); color: var(--accent-rose); background: rgba(232,160,191,0.05); }
+
+    /* Counter */
+    .gallery-count { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 1.5rem; }
+
+    /* Hero polaroids */
+    .hero-polaroids {
+      position: relative;
+      width: 260px;
+      height: 280px;
+      margin: 0 auto;
+    }
+    .hero-polaroid {
+      position: absolute;
+      width: 165px;
+      padding: 10px 10px 0;
+      background: #1e1a2a;
+      border: 1px solid rgba(232,160,191,0.15);
+      border-radius: 2px;
+      box-shadow: 0 18px 45px rgba(0,0,0,0.6);
+    }
+    .hero-polaroid .photo-area {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 1px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.4rem;
+    }
+    .hero-polaroid .polaroid-caption {
+      font-family: var(--font-display);
+      font-style: italic;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 8px 0 12px;
+      letter-spacing: 0.05em;
+    }
+    .hero-polaroid:nth-child(1) {
+      transform: rotate(-9deg);
+      top: 40px; left: 5px;
+      z-index: 1;
+    }
+    .hero-polaroid:nth-child(1) .photo-area {
+      background: linear-gradient(135deg, rgba(232,160,191,0.1), rgba(201,168,224,0.07));
+      color: rgba(232,160,191,0.35);
+    }
+    .hero-polaroid:nth-child(2) {
+      transform: rotate(6deg);
+      top: 20px; left: 70px;
+      z-index: 2;
+    }
+    .hero-polaroid:nth-child(2) .photo-area {
+      background: linear-gradient(135deg, rgba(201,168,224,0.12), rgba(232,160,191,0.08));
+      color: rgba(201,168,224,0.4);
+    }
+    .hero-polaroid:nth-child(3) {
+      transform: rotate(-1deg);
+      top: 0; left: 38px;
+      z-index: 3;
+      animation: floatPolaroid 5.5s ease-in-out infinite;
+    }
+    .hero-polaroid:nth-child(3) .photo-area {
+      background: linear-gradient(135deg, rgba(232,160,191,0.16), rgba(201,168,224,0.11));
+      color: rgba(232,160,191,0.55);
+    }
+    @keyframes floatPolaroid {
+      0%, 100% { transform: rotate(-1deg) translateY(0); }
+      50% { transform: rotate(-1deg) translateY(-14px); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="site-nav navbar navbar-expand-lg">
+  <div class="container">
+    <a class="nav-brand navbar-brand" href="index.html">Para <em>Ti</em></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+      <ul class="navbar-nav gap-1">
+        <li class="nav-item"><a class="nav-link-item nav-link" href="index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="about.html">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="gallery.html">Galería</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="message.html">Carta</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="projects.html">Proyectos</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="particles-bg"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row">
+      <div class="col-lg-6">
+        <div class="section-label fade-up">Recuerdos</div>
+        <h1 class="section-title fade-up" data-delay="100">
+          Momentos que<br><em>quiero guardar</em>
+        </h1>
+        <p class="fade-up" data-delay="200">
+          Cada imagen es un instante que me importa.
+        </p>
+      </div>
+      <div class="col-lg-6 d-none d-lg-flex align-items-center justify-content-center fade-in" data-delay="350">
+        <div class="hero-polaroids">
+          <div class="hero-polaroid">
+            <div class="photo-area">◇</div>
+            <div class="polaroid-caption">recuerdos</div>
+          </div>
+          <div class="hero-polaroid">
+            <div class="photo-area">✦</div>
+            <div class="polaroid-caption">instantes</div>
+          </div>
+          <div class="hero-polaroid">
+            <div class="photo-area">♡</div>
+            <div class="polaroid-caption">nosotros</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- GALLERY -->
+<section class="gallery-section">
+  <div class="container">
+    <div class="gallery-filters fade-up">
+      <button class="filter-btn active" data-filter="all">Todos</button>
+      <button class="filter-btn" data-filter="juntos">Juntos</button>
+      <button class="filter-btn" data-filter="lugares">Lugares</button>
+      <button class="filter-btn" data-filter="especiales">Especiales</button>
+    </div>
+    <div class="gallery-count fade-up" id="galleryCount"></div>
+    <div class="gallery-grid fade-up" id="galleryGrid"></div>
+  </div>
+</section>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox">
+  <div class="lightbox-inner" id="lightboxInner">
+    <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+    <button class="lightbox-nav lightbox-prev" onclick="lightboxNav(-1)">‹</button>
+    <button class="lightbox-nav lightbox-next" onclick="lightboxNav(1)">›</button>
+    <img id="lightboxImg" class="lightbox-img" src="" alt="">
+    <div class="lightbox-caption" id="lightboxCaption"></div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">Para Ti</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; font-style:italic;">
+      "hecho con paciencia, amor y líneas de código"
+    </p>
+    <nav class="footer-nav">
+      <a href="about.html">Nosotros</a>
+      <a href="gallery.html">Galería</a>
+      <a href="message.html">Carta</a>
+      <a href="projects.html">Proyectos</a>
+    </nav>
+    <div class="footer-bottom">
+      Hecho con <span class="footer-heart">♡</span> solo para ti
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+// =====================================================
+// AGREGA TUS FOTOS AQUÍ
+// Sube las imágenes a: assets/images/gallery/
+// Luego añade una línea por foto:
+// =====================================================
+const STATIC_IMAGES = [
+  { src: 'assets/images/gallery/elprincipio.jpg',                              caption: 'El principio',           category: 'juntos'     },
+  { src: 'assets/images/gallery/unatardeespecial.jpg',                         caption: 'Una tarde especial',     category: 'especiales' },
+  { src: 'assets/images/gallery/dandoalegria.jpg',                             caption: 'Noche de estrellas',     category: 'juntos'     },
+  { src: 'assets/images/gallery/IMG_3910.jpg',                                 caption: 'Las flores que mereces', category: 'especiales' },
+  { src: 'assets/images/gallery/IMG_0415.jpg',                                 caption: 'Nuestra cita en KFC',    category: 'lugares'    },
+  { src: 'assets/images/gallery/IMG_0033.jpg',                                 caption: 'Así, nada más',          category: 'juntos'     },
+  { src: 'assets/images/gallery/IMG_0115.jpg',                                 caption: 'Tu sonrisa en clase',    category: 'juntos'     },
+  { src: 'assets/images/gallery/IMG_3808.jpg',                                 caption: 'Marcada',                category: 'juntos'     },
+  { src: 'assets/images/gallery/IMG_0487.jpg',                                 caption: 'Saliendo juntos',        category: 'lugares'    },
+  { src: 'assets/images/gallery/IMG_0187.jpg',                                 caption: 'De su mano',             category: 'juntos'     },
+  { src: 'assets/images/gallery/IMG_4762.jpg',                                 caption: 'Tu logro, mi orgullo',   category: 'especiales' },
+  { src: 'assets/images/gallery/IMG_2435.jpg',                                 caption: 'El anillo',              category: 'especiales' },
+  { src: 'assets/images/gallery/da69b05d-0106-48d9-9421-ada8b8393089.jpg',    caption: 'Un regalo para ti',      category: 'especiales' },
+  // { src: 'assets/images/gallery/NOMBRE.jpg', caption: '...', category: 'juntos' },
+  // { src: 'assets/images/gallery/NOMBRE.jpg', caption: '...', category: 'lugares' },
+  // { src: 'assets/images/gallery/NOMBRE.jpg', caption: '...', category: 'especiales' },
+  // { src: 'assets/images/gallery/NOMBRE.jpg', caption: '...', category: 'juntos' },
+  // { src: 'assets/images/gallery/NOMBRE.jpg', caption: '...', category: 'juntos' },
+];
+// =====================================================
+
+const PLACEHOLDERS = [
+  { caption: 'El primer capítulo', date: 'El principio', icon: '♡' },
+  { caption: 'Luz de tarde', date: 'Una tarde especial', icon: '✦' },
+  { caption: 'Bajo el mismo cielo', date: 'Noche de estrellas', icon: '🌙' },
+  { caption: 'Un instante', date: 'Recuerdo', icon: '◇' },
+  { caption: 'Infinito', date: 'Siempre', icon: '∞' },
+  { caption: 'Florecer', date: 'Primavera', icon: '✿' },
+  { caption: 'Tú y yo', date: 'Para siempre', icon: '♡ ∞ ♡' },
+];
+
+let currentImages = [];
+let currentIndex = 0;
+let activeFilter = 'all';
+
+function loadGallery(filter) {
+  if (filter) activeFilter = filter;
+  const grid = document.getElementById('galleryGrid');
+  const countEl = document.getElementById('galleryCount');
+
+  const source = activeFilter === 'all'
+    ? STATIC_IMAGES
+    : STATIC_IMAGES.filter(img => img.category === activeFilter);
+
+  currentImages = source.map(item => ({
+    src: item.src,
+    caption: item.caption,
+  }));
+
+  if (currentImages.length === 0) {
+    countEl.textContent = '';
+    grid.innerHTML = PLACEHOLDERS.map((p, i) => `
+      <div class="gallery-item">
+        <div class="gallery-placeholder-bg">
+          <span class="gallery-placeholder-icon" style="${i===6?'font-size:3rem':''}">${p.icon}</span>
+        </div>
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-date">${p.date}</div>
+          <div class="gallery-overlay-title">${p.caption}</div>
+        </div>
+      </div>
+    `).join('');
+  } else {
+    countEl.textContent = currentImages.length + ' momento' + (currentImages.length !== 1 ? 's' : '');
+    grid.innerHTML = currentImages.map((img, i) => `
+      <div class="gallery-item" onclick="openLightbox(${i})">
+        <img src="${img.src}" alt="${img.caption || ''}" class="gallery-img" loading="lazy">
+        <div class="gallery-overlay">
+          <div class="gallery-overlay-title">${img.caption}</div>
+        </div>
+      </div>
+    `).join('');
+  }
+}
+
+function formatDate(iso) {
+  if (!iso) return '';
+  try {
+    return new Date(iso).toLocaleDateString('es-ES', { day: 'numeric', month: 'long' });
+  } catch { return ''; }
+}
+
+function openLightbox(index) {
+  currentIndex = index;
+  const img = currentImages[index];
+  document.getElementById('lightboxImg').src = img.src;
+  document.getElementById('lightboxCaption').textContent = img.caption || '';
+  document.getElementById('lightbox').classList.add('active');
+  document.body.style.overflow = 'hidden';
+}
+
+function lightboxNav(dir) {
+  if (currentImages.length === 0) return;
+  currentIndex = (currentIndex + dir + currentImages.length) % currentImages.length;
+  openLightbox(currentIndex);
+}
+
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
+  document.body.style.overflow = '';
+}
+
+document.getElementById('lightbox').addEventListener('click', function(e) {
+  if (e.target === this) closeLightbox();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowRight') lightboxNav(1);
+  if (e.key === 'ArrowLeft') lightboxNav(-1);
+});
+
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    this.classList.add('active');
+    loadGallery(this.dataset.filter);
+  });
+});
+
+loadGallery();
+</script>
+</body>
+</html>

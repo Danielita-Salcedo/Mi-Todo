@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Proyectos — Para Ti</title>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5EWY0TMFH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-K5EWY0TMFH');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script>
+(function(){
+  var K="parati_analytics";
+  var p=window.location.pathname.split("/").pop()||"index.html";
+  if(!p.endsWith(".html"))p="index.html";
+  var m=/Mobile|Android|iPhone/i.test(navigator.userAgent);
+  try{
+    var d=JSON.parse(localStorage.getItem(K))||{visits:[]};
+    d.visits.push({ts:new Date().toISOString(),page:p,device:m?"Móvil":"Escritorio"});
+    if(d.visits.length>500)d.visits=d.visits.slice(-500);
+    localStorage.setItem(K,JSON.stringify(d));
+  }catch(e){}
+})();
+  </script>
+  <style>
+    /* ---- PAGE HERO ---- */
+    .page-hero {
+      padding: 12rem 0 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 45% 55% at 15% 25%, rgba(232,160,191,0.07) 0%, transparent 60%),
+        var(--bg-primary);
+    }
+
+    /* ---- PROJECT GRID ---- */
+    .projects-section { padding: 4rem 0 8rem; }
+
+    .project-card {
+      display: block;
+      cursor: pointer;
+      height: 100%;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .project-card-inner {
+      padding: 0;
+      overflow: hidden;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Preview Area */
+    .project-preview {
+      height: 220px;
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-secondary);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .project-preview-iframe {
+      width: 200%;
+      height: 200%;
+      transform: scale(0.5);
+      transform-origin: top left;
+      pointer-events: none;
+      border: none;
+      background: white;
+    }
+
+    .project-preview-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 0.8rem;
+    }
+
+    .preview-icon {
+      font-size: 2.5rem;
+      opacity: 0.2;
+    }
+
+    .preview-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* Project overlay on hover */
+    .project-hover-overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10,10,15,0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: opacity var(--transition);
+      gap: 0.8rem;
+    }
+
+    .glass-card:hover .project-hover-overlay { opacity: 1; }
+
+    .preview-btn {
+      padding: 0.5rem 1.2rem;
+      background: var(--bg-card);
+      border: 1px solid var(--border-hover);
+      color: var(--accent-rose);
+      border-radius: 50px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: all var(--transition-fast);
+    }
+
+    .preview-btn:hover {
+      background: var(--accent-rose);
+      color: var(--bg-primary);
+    }
+
+    /* Project Info */
+    .project-info {
+      padding: 1.8rem 2rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-tags {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+
+    .project-tag {
+      padding: 0.2rem 0.7rem;
+      background: rgba(232,160,191,0.07);
+      border: 1px solid rgba(232,160,191,0.15);
+      border-radius: 50px;
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+    }
+
+    .project-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .project-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      flex: 1;
+    }
+
+    .project-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1.5rem;
+      padding-top: 1.2rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-link {
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: gap var(--transition);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .glass-card:hover .project-link { gap: 0.8rem; }
+
+    .project-number {
+      font-family: var(--font-display);
+      font-size: 2rem;
+      font-style: italic;
+      color: var(--border);
+      line-height: 1;
+    }
+
+    /* Background colors for each project preview */
+    .preview-bg-1 {
+      background: linear-gradient(135deg, #1a0e1e 0%, #2d1535 50%, #1e1028 100%);
+    }
+    .preview-bg-2 {
+      background: linear-gradient(135deg, #0e1520 0%, #152535 100%);
+    }
+    .preview-bg-3 {
+      background: linear-gradient(135deg, #1a1015 0%, #2a1d22 100%);
+    }
+    .preview-bg-4 {
+      background: linear-gradient(135deg, #0e1a18 0%, #1a3530 100%);
+    }
+    .preview-bg-5 {
+      background: linear-gradient(135deg, #1a100e 0%, #352018 100%);
+    }
+    .preview-bg-6 {
+      background: linear-gradient(135deg, #150e1a 0%, #291535 100%);
+    }
+    .preview-bg-7 {
+      background: linear-gradient(135deg, #0e1520 0%, #1a2535 100%);
+    }
+    .preview-bg-8 {
+      background: linear-gradient(135deg, #1a0e18 0%, #2e1a30 100%);
+    }
+    .preview-bg-9 {
+      background: linear-gradient(135deg, #0e1a14 0%, #1a3028 100%);
+    }
+
+    /* ---- FEATURED PROJECT ---- */
+    .featured-project {
+      margin-bottom: 1.5rem;
+    }
+
+    .featured-project .project-preview {
+      height: 300px;
+    }
+
+    /* ---- ADD PROJECT CTA ---- */
+    .add-project-card {
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      padding: 3rem 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      transition: all var(--transition);
+      height: 100%;
+      min-height: 300px;
+    }
+
+    .add-project-card:hover {
+      border-color: var(--border-hover);
+      background: var(--accent-glow);
+    }
+
+    .add-icon {
+      font-size: 2rem;
+      color: var(--text-muted);
+      margin-bottom: 1rem;
+      transition: color var(--transition);
+    }
+
+    .add-project-card:hover .add-icon { color: var(--accent-rose); }
+
+    .add-title {
+      font-family: var(--font-display);
+      font-size: 1.2rem;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+      transition: color var(--transition);
+    }
+
+    .add-project-card:hover .add-title { color: var(--text-primary); }
+
+    /* Hero terminal card */
+    .hero-terminal {
+      background: #0e0b16;
+      border: 1px solid rgba(232,160,191,0.18);
+      border-radius: 16px;
+      padding: 2rem 2.2rem;
+      max-width: 340px;
+      width: 100%;
+      animation: floatTerminal 5s ease-in-out infinite;
+      box-shadow: 0 20px 55px rgba(0,0,0,0.55), 0 0 50px rgba(232,160,191,0.05);
+    }
+    @keyframes floatTerminal {
+      0%, 100% { transform: translateY(0) rotate(0.5deg); }
+      50% { transform: translateY(-12px) rotate(-0.5deg); }
+    }
+    .terminal-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 1.4rem;
+    }
+    .terminal-dots span {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+    }
+    .terminal-dots span:nth-child(1) { background: rgba(255,95,87,0.5); }
+    .terminal-dots span:nth-child(2) { background: rgba(255,189,46,0.4); }
+    .terminal-dots span:nth-child(3) { background: rgba(40,201,64,0.35); }
+    .terminal-row {
+      font-family: 'Courier New', monospace;
+      font-size: 0.93rem;
+      line-height: 1;
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.4rem;
+      align-items: baseline;
+    }
+    .terminal-row:last-child { margin-bottom: 0; }
+    .t-prompt { color: rgba(232,160,191,0.35); }
+    .t-key { color: rgba(201,168,224,0.75); }
+    .t-sep { color: rgba(255,255,255,0.15); }
+    .t-val { color: rgba(232,160,191,0.85); }
+    .t-comment { color: rgba(255,255,255,0.18); font-size: 0.83rem; }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="site-nav navbar navbar-expand-lg">
+  <div class="container">
+    <a class="nav-brand navbar-brand" href="index.html">Para <em>Ti</em></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+      <ul class="navbar-nav gap-1">
+        <li class="nav-item"><a class="nav-link-item nav-link" href="index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="about.html">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="gallery.html">Galería</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="message.html">Carta</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="projects.html">Proyectos</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="particles-bg"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <div class="section-label fade-up">Lo que hice para ti</div>
+        <h1 class="section-title fade-up" data-delay="100">
+          Proyectos<br><em>con amor</em>
+        </h1>
+        <p class="fade-up" data-delay="200" style="max-width: 450px;">
+          Cada proyecto fue creado pensando en ti — pequeños mundos interactivos dedicados a la persona más especial de mi vida.
+        </p>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center fade-in" data-delay="350">
+        <div class="hero-terminal">
+          <div class="terminal-dots">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="terminal-row">
+            <span class="t-prompt">›</span>
+            <span class="t-key">para</span>
+            <span class="t-sep">:</span>
+            <span class="t-val">"Danielita"</span>
+          </div>
+          <div class="terminal-row">
+            <span class="t-prompt">›</span>
+            <span class="t-key">proyectos</span>
+            <span class="t-sep">:</span>
+            <span class="t-val">9</span>
+          </div>
+          <div class="terminal-row">
+            <span class="t-prompt">›</span>
+            <span class="t-key">material</span>
+            <span class="t-sep">:</span>
+            <span class="t-val">"amor"</span>
+          </div>
+          <div class="terminal-row">
+            <span class="t-prompt">›</span>
+            <span class="t-key">estado</span>
+            <span class="t-sep">:</span>
+            <span class="t-val">♡ tuyo</span>
+          </div>
+          <div class="terminal-row" style="margin-top:0.5rem;">
+            <span class="t-comment">// hecho con paciencia y amor</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section class="projects-section">
+  <div class="container">
+
+    <!-- Row 1: Featured + 2 regular -->
+    <div class="row g-3 mb-3" data-stagger>
+
+      <!-- Project 1 — Featured -->
+      <div class="col-lg-6 fade-up featured-project">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-1">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">✦</div>
+              <div class="preview-label">Proyecto 1 — Para Danielita</div>
+            </div>
+            <!-- Uncomment to use real iframe:
+            <iframe class="project-preview-iframe" src="projects/Project1/index.html"></iframe>
+            -->
+            <div class="project-hover-overlay">
+              <a href="projects/Project1/index.html" class="preview-btn" target="_blank">
+                Abrir ↗
+              </a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">CSS</span>
+              <span class="project-tag">Animación</span>
+              <span class="project-tag">Flor</span>
+            </div>
+            <div class="project-title">Para Danielita</div>
+            <p class="project-desc">
+              Una flor animada en CSS que te hace la pregunta más importante — y una carta especial lista para descargar.
+            </p>
+            <div class="project-footer">
+              <a href="projects/Project1/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">01</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column: 2 stacked -->
+      <div class="col-lg-6">
+        <div class="row g-3 h-100">
+
+          <!-- Project 2 -->
+          <div class="col-12 fade-up">
+            <div class="glass-card project-card-inner" style="flex-direction:row; align-items:stretch;">
+              <div class="project-preview preview-bg-2" style="width:200px; min-width:200px; height:auto; border-bottom:none; border-right: 1px solid var(--border);">
+                <div class="project-preview-placeholder">
+                  <div class="preview-icon">◇</div>
+                </div>
+                <div class="project-hover-overlay">
+                  <a href="projects/Project2/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+                </div>
+              </div>
+              <div class="project-info">
+                <div class="project-tags">
+                  <span class="project-tag">JavaScript</span>
+                  <span class="project-tag">Interactivo</span>
+                </div>
+                <div class="project-title">Notas de Amor</div>
+                <p class="project-desc">Genera notas de amor al azar — cada clic es un recordatorio de lo que siento por ti.</p>
+                <div class="project-footer">
+                  <a href="projects/Project2/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+                  <div class="project-number">02</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Project 3 -->
+          <div class="col-12 fade-up" data-delay="100">
+            <div class="glass-card project-card-inner" style="flex-direction:row; align-items:stretch;">
+              <div class="project-preview preview-bg-3" style="width:200px; min-width:200px; height:auto; border-bottom:none; border-right: 1px solid var(--border);">
+                <div class="project-preview-placeholder">
+                  <div class="preview-icon">♡</div>
+                </div>
+                <div class="project-hover-overlay">
+                  <a href="projects/Project3/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+                </div>
+              </div>
+              <div class="project-info">
+                <div class="project-tags">
+                  <span class="project-tag">HTML</span>
+                  <span class="project-tag">CSS</span>
+                  <span class="project-tag">Sorpresa</span>
+                </div>
+                <div class="project-title">Cartita Secreta</div>
+                <p class="project-desc">Una carta protegida con contraseña — solo tú sabes el código para abrirla.</p>
+                <div class="project-footer">
+                  <a href="projects/Project3/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+                  <div class="project-number">03</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Row 2: Projects 4, 5, 6 -->
+    <div class="row g-3" data-stagger>
+
+      <!-- Project 4 -->
+      <div class="col-lg-4 fade-up">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-4">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">✉</div>
+              <div class="preview-label">Proyecto 4 — Un Mensaje Especial</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project4/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">HTML</span>
+              <span class="project-tag">CSS</span>
+              <span class="project-tag">Carta</span>
+            </div>
+            <div class="project-title">Un Mensaje Especial</div>
+            <p class="project-desc">La primera vez que usé la programación para dedicarle algo a alguien — y ese alguien eres tú.</p>
+            <div class="project-footer">
+              <a href="projects/Project4/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">04</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 5 -->
+      <div class="col-lg-4 fade-up" data-delay="100">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-5">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">♪</div>
+              <div class="preview-label">Proyecto 5 — Una Sorpresa Especial</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project5/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">HTML</span>
+              <span class="project-tag">Música</span>
+              <span class="project-tag">Sorpresa</span>
+            </div>
+            <div class="project-title">Una Sorpresa Especial</div>
+            <p class="project-desc">Una sorpresa pensada con cariño, con música y un detalle especial solo para ti.</p>
+            <div class="project-footer">
+              <a href="projects/Project5/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">05</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 6 -->
+      <div class="col-lg-4 fade-up" data-delay="200">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-6">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">♡</div>
+              <div class="preview-label">Proyecto 6 — Para mi wofcita</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project6/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">HTML</span>
+              <span class="project-tag">CSS</span>
+              <span class="project-tag">Visual</span>
+            </div>
+            <div class="project-title">Para mi wofcita</div>
+            <p class="project-desc">Un rincón visual dedicado a ti, con cada detalle elegido pensando en hacerte sonreír.</p>
+            <div class="project-footer">
+              <a href="projects/Project6/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">06</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 7 -->
+      <div class="col-lg-4 fade-up" data-delay="0">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-7">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">◇</div>
+              <div class="preview-label">Proyecto 7 — Quiz</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project7/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">JavaScript</span>
+              <span class="project-tag">Quiz</span>
+              <span class="project-tag">Interactivo</span>
+            </div>
+            <div class="project-title">¿Qué tanto me conoces?</div>
+            <p class="project-desc">Un quiz sobre nosotros — preguntas sobre momentos reales que solo tú deberías saber responder.</p>
+            <div class="project-footer">
+              <a href="projects/Project7/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">07</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 8 -->
+      <div class="col-lg-4 fade-up" data-delay="100">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-8">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">✿</div>
+              <div class="preview-label">Proyecto 8 — Frasco</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project8/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">JavaScript</span>
+              <span class="project-tag">Romántico</span>
+            </div>
+            <div class="project-title">Un frasco de razones</div>
+            <p class="project-desc">Un frasco lleno de notas — cada vez que lo abras encontrarás una razón distinta por la que te quiero.</p>
+            <div class="project-footer">
+              <a href="projects/Project8/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">08</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 9 -->
+      <div class="col-lg-4 fade-up" data-delay="200">
+        <div class="glass-card project-card-inner" style="height:100%">
+          <div class="project-preview preview-bg-9">
+            <div class="project-preview-placeholder">
+              <div class="preview-icon">♪</div>
+              <div class="preview-label">Proyecto 9 — Memoria</div>
+            </div>
+            <div class="project-hover-overlay">
+              <a href="projects/Project9/index.html" class="preview-btn" target="_blank">Abrir ↗</a>
+            </div>
+          </div>
+          <div class="project-info">
+            <div class="project-tags">
+              <span class="project-tag">JavaScript</span>
+              <span class="project-tag">Juego</span>
+              <span class="project-tag">Memoria</span>
+            </div>
+            <div class="project-title">Recuérdame</div>
+            <p class="project-desc">Un juego de memoria con símbolos de amor — encuentra cada par y descubre el mensaje al final.</p>
+            <div class="project-footer">
+              <a href="projects/Project9/index.html" class="project-link" target="_blank">Ver <span>→</span></a>
+              <div class="project-number">09</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">Para Ti</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; font-style:italic;">
+      "hecho con paciencia, amor y líneas de código"
+    </p>
+    <nav class="footer-nav">
+      <a href="about.html">Nosotros</a>
+      <a href="gallery.html">Galería</a>
+      <a href="message.html">Carta</a>
+      <a href="projects.html">Proyectos</a>
+    </nav>
+    <div class="footer-bottom">
+      Hecho con <span class="footer-heart">♡</span> solo para ti
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
+</body>
+</html>

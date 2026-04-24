@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel — Admin</title>
+  <!-- No indexing by search engines -->
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #080b10;
+      --bg2: #0d1117;
+      --bg3: #111722;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --rose: #e8a0bf;
+      --green: #4ade80;
+      --blue: #60a5fa;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #64748b;
+      --font: 'DM Sans', sans-serif;
+      --mono: 'DM Mono', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); min-height: 100vh; }
+
+    /* ---- LOGIN SCREEN ---- */
+    #loginScreen {
+      position: fixed; inset: 0; z-index: 9999;
+      background: var(--bg);
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column;
+    }
+
+    .login-box {
+      background: var(--bg2);
+      border: 1px solid var(--border2);
+      border-radius: 16px;
+      padding: 3rem 2.5rem;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+    }
+
+    .login-icon {
+      font-size: 2.5rem;
+      margin-bottom: 1rem;
+      display: block;
+      filter: grayscale(0.3);
+    }
+
+    .login-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 0.3rem;
+    }
+
+    .login-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 2rem;
+    }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 0.8rem;
+      margin-bottom: 2rem;
+    }
+
+    .pin-dot {
+      width: 14px; height: 14px;
+      border-radius: 50%;
+      border: 2px solid var(--border2);
+      background: transparent;
+      transition: all 0.2s ease;
+    }
+
+    .pin-dot.filled {
+      background: var(--rose);
+      border-color: var(--rose);
+      box-shadow: 0 0 12px rgba(232,160,191,0.4);
+    }
+
+    .pin-dot.error {
+      background: var(--red);
+      border-color: var(--red);
+      animation: shake 0.4s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+
+    .numpad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.6rem;
+      max-width: 240px;
+      margin: 0 auto;
+    }
+
+    .num-btn {
+      aspect-ratio: 1;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 1.1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .num-btn:hover { background: var(--border2); border-color: var(--border2); }
+    .num-btn:active { transform: scale(0.95); }
+    .num-btn.del { font-size: 0.85rem; color: var(--muted); }
+    .num-btn.empty { background: transparent; border-color: transparent; cursor: default; }
+
+    .login-hint {
+      margin-top: 2rem;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ---- DASHBOARD ---- */
+    #dashboard { display: none; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      height: 100vh;
+      position: fixed;
+      left: 0; top: 0;
+      display: flex; flex-direction: column;
+      z-index: 100;
+      transition: transform 0.3s ease;
+    }
+
+    .sidebar-logo {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--border);
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--rose);
+      letter-spacing: -0.01em;
+    }
+
+    .sidebar-logo span { color: var(--muted); font-weight: 400; font-size: 0.75rem; display: block; margin-top: 0.2rem; }
+
+    .sidebar-nav {
+      flex: 1;
+      padding: 1rem 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .nav-section-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 0.8rem 0.75rem 0.3rem;
+    }
+
+    .sidebar-link {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.88rem;
+      font-weight: 400;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      border: none; background: none; width: 100%; text-align: left;
+    }
+
+    .sidebar-link:hover { background: var(--bg3); color: var(--text); }
+    .sidebar-link.active { background: rgba(232,160,191,0.1); color: var(--rose); }
+
+    .sidebar-link .icon { font-size: 1rem; width: 20px; text-align: center; }
+    .sidebar-link .badge { margin-left: auto; background: var(--rose); color: #000; font-size: 0.65rem; padding: 0.15rem 0.4rem; border-radius: 20px; font-weight: 600; }
+
+    .sidebar-bottom {
+      padding: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .logout-btn {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      border-radius: 8px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.15s;
+      border: none; background: none; width: 100%;
+    }
+
+    .logout-btn:hover { color: var(--red); background: rgba(248,113,113,0.08); }
+
+    /* Main content */
+    .main-content {
+      margin-left: 220px;
+      padding: 2rem;
+      min-height: 100vh;
+    }
+
+    /* Top bar */
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .topbar-title { font-size: 1.3rem; font-weight: 600; }
+    .topbar-sub { font-size: 0.8rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .live-badge {
+      display: flex; align-items: center; gap: 0.4rem;
+      background: rgba(74,222,128,0.1);
+      border: 1px solid rgba(74,222,128,0.25);
+      border-radius: 50px;
+      padding: 0.35rem 0.8rem;
+      font-size: 0.75rem;
+      color: var(--green);
+    }
+
+    .live-dot {
+      width: 6px; height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      animation: pulse-dot 2s ease infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.3; }
+    }
+
+    /* Tabs */
+    .tab-content-panel { display: none; }
+    .tab-content-panel.active { display: block; }
+
+    /* ---- STAT CARDS ---- */
+    .stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 600;
+      line-height: 1;
+      margin-bottom: 0.4rem;
+    }
+
+    .stat-change {
+      font-size: 0.78rem;
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .stat-change.up { color: var(--green); }
+    .stat-change.neutral { color: var(--muted); }
+
+    /* ---- CHART ---- */
+    .chart-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+    }
+
+    .chart-title {
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .chart-sub { font-size: 0.75rem; color: var(--muted); margin-bottom: 1.5rem; }
+
+    .bar-chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 120px;
+    }
+
+    .bar-group {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      height: 100%;
+    }
+
+    .bar-wrap {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: flex-end;
+    }
+
+    .bar {
+      width: 100%;
+      border-radius: 4px 4px 0 0;
+      background: linear-gradient(to top, rgba(232,160,191,0.4), rgba(232,160,191,0.8));
+      transition: height 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      cursor: pointer;
+    }
+
+    .bar:hover { background: linear-gradient(to top, rgba(232,160,191,0.6), var(--rose)); }
+    .bar:hover::after {
+      content: attr(data-value);
+      position: absolute;
+      top: -24px; left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      padding: 2px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      color: var(--text);
+    }
+
+    .bar-label {
+      font-size: 0.65rem;
+      color: var(--muted);
+      text-align: center;
+      white-space: nowrap;
+    }
+
+    /* ---- ACTIVITY FEED ---- */
+    .activity-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    .activity-header {
+      padding: 1.2rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .activity-title { font-size: 0.9rem; font-weight: 600; }
+
+    .activity-list {
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .activity-list::-webkit-scrollbar { width: 3px; }
+    .activity-list::-webkit-scrollbar-thumb { background: var(--border2); }
+
+    .activity-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1.5rem;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+    .activity-item:hover { background: var(--bg3); }
+
+    .activity-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-visit { background: var(--green); }
+    .dot-gallery { background: var(--blue); }
+    .dot-message { background: var(--rose); }
+    .dot-projects { background: var(--yellow); }
+    .dot-about { background: var(--green); box-shadow: 0 0 6px rgba(74,222,128,0.5); }
+
+    .activity-info { flex: 1; min-width: 0; }
+    .activity-page { font-size: 0.85rem; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .activity-meta { font-size: 0.72rem; color: var(--muted); margin-top: 0.1rem; }
+
+    .activity-time {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-family: var(--mono);
+      flex-shrink: 0;
+    }
+
+    /* ---- PAGES TABLE ---- */
+    .pages-table { width: 100%; border-collapse: collapse; }
+    .pages-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      padding: 0.75rem 1rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+      font-weight: 500;
+    }
+    .pages-table td {
+      padding: 0.85rem 1rem;
+      font-size: 0.85rem;
+      border-bottom: 1px solid var(--border);
+    }
+    .pages-table tr:last-child td { border-bottom: none; }
+    .pages-table tr:hover td { background: var(--bg3); }
+
+    .page-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 50px;
+      padding: 0.2rem 0.6rem;
+      font-size: 0.75rem;
+      font-family: var(--mono);
+    }
+
+    .progress-bar-wrap {
+      background: var(--bg3);
+      border-radius: 4px;
+      height: 4px;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(to right, rgba(232,160,191,0.5), var(--rose));
+      border-radius: 4px;
+      transition: width 1s ease;
+    }
+
+    .btn-outline-admin {
+      background: transparent;
+      border: 1px solid var(--border2);
+      border-radius: 8px;
+      padding: 0.55rem 1.2rem;
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-outline-admin:hover { border-color: var(--rose); color: var(--rose); background: rgba(232,160,191,0.05); }
+
+    /* Toast */
+    .toast-container {
+      position: fixed;
+      bottom: 1.5rem; right: 1.5rem;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .toast-msg {
+      background: var(--bg3);
+      border: 1px solid var(--border2);
+      border-radius: 10px;
+      padding: 0.8rem 1.2rem;
+      font-size: 0.82rem;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      animation: toastIn 0.3s ease forwards;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.4);
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .toast-msg.success { border-left: 3px solid var(--green); }
+    .toast-msg.error { border-left: 3px solid var(--red); }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .main-content { margin-left: 0; }
+    }
+
+    /* ---- FILTER PILLS ---- */
+    .filter-pill {
+      padding: 0.2rem 0.65rem;
+      border-radius: 50px;
+      font-size: 0.72rem;
+      border: 1px solid var(--border2);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+      font-family: var(--font);
+      white-space: nowrap;
+    }
+    .filter-pill:hover { color: var(--text); border-color: var(--border2); }
+    .filter-pill.active { background: rgba(232,160,191,0.1); border-color: var(--rose); color: var(--rose); }
+
+    /* ---- SESSION SEPARATOR ---- */
+    .session-separator {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.5rem 1.5rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+    }
+    .sep-line { flex: 1; height: 1px; background: var(--border); }
+
+    /* ---- ACTIVITY SUMMARY MINI CARDS ---- */
+    .mini-stat-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.9rem 1.1rem;
+    }
+    .mini-stat-label { font-size: 0.68rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.3rem; }
+    .mini-stat-value { font-size: 1.5rem; font-weight: 600; line-height: 1; }
+    .mini-stat-sub { font-size: 0.7rem; color: var(--muted); margin-top: 0.25rem; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- ======= LOGIN ======= -->
+<div id="loginScreen">
+  <div class="login-box">
+    <span class="login-icon">🔐</span>
+    <div class="login-title">Panel Admin</div>
+    <div class="login-sub">Ingresa tu PIN para continuar</div>
+
+    <div class="pin-dots" id="pinDots">
+      <div class="pin-dot" id="dot0"></div>
+      <div class="pin-dot" id="dot1"></div>
+      <div class="pin-dot" id="dot2"></div>
+      <div class="pin-dot" id="dot3"></div>
+    </div>
+
+    <div class="numpad">
+      <button class="num-btn" onclick="enterPin('1')">1</button>
+      <button class="num-btn" onclick="enterPin('2')">2</button>
+      <button class="num-btn" onclick="enterPin('3')">3</button>
+      <button class="num-btn" onclick="enterPin('4')">4</button>
+      <button class="num-btn" onclick="enterPin('5')">5</button>
+      <button class="num-btn" onclick="enterPin('6')">6</button>
+      <button class="num-btn" onclick="enterPin('7')">7</button>
+      <button class="num-btn" onclick="enterPin('8')">8</button>
+      <button class="num-btn" onclick="enterPin('9')">9</button>
+      <button class="num-btn empty"></button>
+      <button class="num-btn" onclick="enterPin('0')">0</button>
+      <button class="num-btn del" onclick="deletePin()">⌫</button>
+    </div>
+
+    <div class="login-hint">PIN de 4 dígitos</div>
+  </div>
+</div>
+
+<!-- ======= DASHBOARD ======= -->
+<div id="dashboard">
+
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      Admin ♡
+      <span>Para Ti — Panel privado</span>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="nav-section-label">Analytics</div>
+      <button class="sidebar-link active" onclick="showTab('analytics', this)">
+        <span class="icon">📊</span> Analíticas
+      </button>
+      <button class="sidebar-link" onclick="showTab('activity', this)">
+        <span class="icon">🕐</span> Actividad
+        <span class="badge" id="activityBadge">—</span>
+      </button>
+      <button class="sidebar-link" onclick="showTab('pages', this)">
+        <span class="icon">📄</span> Páginas
+      </button>
+
+    </nav>
+    <div class="sidebar-bottom">
+      <button class="logout-btn" onclick="logout()">
+        <span>🚪</span> Cerrar sesión
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main-content">
+
+    <!-- Top bar -->
+    <div class="topbar">
+      <div>
+        <div class="topbar-title" id="tabTitle">Analíticas</div>
+        <div class="topbar-sub" id="tabSub">Resumen de visitas al sitio</div>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="live-badge"><div class="live-dot"></div> En vivo</div>
+        <span id="currentDateTime" style="font-size:0.75rem;color:var(--muted);font-family:var(--mono);"></span>
+      </div>
+    </div>
+
+    <!-- ===== ANALYTICS TAB ===== -->
+    <div class="tab-content-panel active" id="tab-analytics">
+      <!-- Stat cards -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-label">Visitas totales</div>
+            <div class="stat-value" id="totalVisits" style="color:var(--rose);">—</div>
+            <div class="stat-change up" id="totalVisitsSub">cargando...</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-label">Visitas hoy</div>
+            <div class="stat-value" id="todayVisits" style="color:var(--blue);">—</div>
+            <div class="stat-change neutral" id="todayVisitsSub">—</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-label">Páginas vistas</div>
+            <div class="stat-value" id="totalPages" style="color:var(--green);">—</div>
+            <div class="stat-change neutral">todas las páginas</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="stat-card">
+            <div class="stat-label">Última visita</div>
+            <div class="stat-value" id="lastVisitTime" style="color:var(--yellow); font-size:1.2rem; margin-top:0.3rem;">—</div>
+            <div class="stat-change neutral" id="lastVisitDate">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar chart -->
+      <div class="row g-3 mb-4">
+        <div class="col-12">
+          <div class="chart-card">
+            <div class="chart-title">Visitas por hora del día</div>
+            <div class="chart-sub">Distribución de cuándo visita el sitio</div>
+            <div class="bar-chart" id="hourChart"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Week chart -->
+      <div class="row g-3">
+        <div class="col-md-6">
+          <div class="chart-card" style="height:100%;">
+            <div class="chart-title">Actividad últimos 7 días</div>
+            <div class="chart-sub">Visitas diarias esta semana</div>
+            <div class="bar-chart" id="weekChart" style="height:100px;"></div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div class="chart-card">
+            <div class="chart-title">Página más visitada</div>
+            <div class="chart-sub">De todas las secciones del sitio</div>
+            <div id="topPagesList" style="margin-top:0.5rem;"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== ACTIVITY TAB ===== -->
+    <div class="tab-content-panel" id="tab-activity">
+
+      <!-- Summary mini-cards -->
+      <div class="row g-2 mb-3">
+        <div class="col-6 col-lg-3">
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Sesiones</div>
+            <div class="mini-stat-value" id="actSessions" style="color:var(--blue);">—</div>
+            <div class="mini-stat-sub">grupos de visitas</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Racha actual</div>
+            <div class="mini-stat-value" id="actStreak" style="color:var(--green);">—</div>
+            <div class="mini-stat-sub" id="actStreakSub">días seguidos</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Promedio / día</div>
+            <div class="mini-stat-value" id="actAvgDay" style="color:var(--yellow);">—</div>
+            <div class="mini-stat-sub" id="actAvgDaySub">visitas por día activo</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="mini-stat-card">
+            <div class="mini-stat-label">Hora más activa</div>
+            <div class="mini-stat-value" id="actPeakHour" style="color:var(--rose);">—</div>
+            <div class="mini-stat-sub" id="actPeakHourSub">hora del día</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Activity list -->
+      <div class="activity-card">
+        <div class="activity-header" style="flex-wrap:wrap;gap:0.6rem;">
+          <div class="activity-title">Historial de visitas</div>
+          <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;">
+            <div id="activityFilters" style="display:flex;gap:0.4rem;flex-wrap:wrap;"></div>
+            <button class="btn-outline-admin" onclick="exportActivityCSV()" style="font-size:0.75rem;padding:0.4rem 0.8rem;">↓ CSV</button>
+            <button class="btn-outline-admin" onclick="clearActivity()" style="font-size:0.75rem;padding:0.4rem 0.8rem;">Limpiar</button>
+          </div>
+        </div>
+        <div class="activity-list" id="activityList">
+          <div style="padding:2rem;text-align:center;color:var(--muted);font-size:0.85rem;">
+            No hay actividad registrada aún.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PAGES TAB ===== -->
+    <div class="tab-content-panel" id="tab-pages">
+      <div class="chart-card">
+        <div class="chart-title">Estadísticas por página</div>
+        <div class="chart-sub">Visitas individuales por sección del sitio</div>
+        <div style="overflow-x:auto;">
+          <table class="pages-table" id="pagesTable">
+            <thead>
+              <tr>
+                <th>Página</th>
+                <th>Visitas</th>
+                <th style="min-width:150px;">Distribución</th>
+                <th>Última visita</th>
+              </tr>
+            </thead>
+            <tbody id="pagesTableBody">
+              <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem;">Sin datos aún.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// ============================================================
+//  CONFIG — CAMBIA EL PIN AQUÍ
+// ============================================================
+const ADMIN_PIN = '1234'; // ← Cambia este PIN
+
+const PAGE_LABELS = {
+  'index.html': '🏠 Inicio',
+  'about.html': '💕 Nosotros',
+  'gallery.html': '🖼 Galería',
+  'message.html': '💌 Carta',
+  'projects.html': '✦ Proyectos',
+};
+
+// ============================================================
+//  STORAGE KEY — same used in tracker
+// ============================================================
+const STORAGE_KEY = 'parati_analytics';
+
+// ============================================================
+//  LOGIN
+// ============================================================
+let currentPin = '';
+
+function enterPin(digit) {
+  if (currentPin.length >= 4) return;
+  currentPin += digit;
+  updateDots();
+  if (currentPin.length === 4) {
+    setTimeout(checkPin, 150);
+  }
+}
+
+function deletePin() {
+  currentPin = currentPin.slice(0, -1);
+  updateDots();
+}
+
+function updateDots() {
+  for (let i = 0; i < 4; i++) {
+    document.getElementById('dot' + i).className = 'pin-dot' + (i < currentPin.length ? ' filled' : '');
+  }
+}
+
+function checkPin() {
+  if (currentPin === ADMIN_PIN) {
+    document.getElementById('loginScreen').style.opacity = '0';
+    document.getElementById('loginScreen').style.transition = 'opacity 0.4s ease';
+    setTimeout(() => {
+      document.getElementById('loginScreen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      initDashboard();
+    }, 400);
+  } else {
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('dot' + i).className = 'pin-dot error';
+    }
+    setTimeout(() => { currentPin = ''; updateDots(); }, 800);
+  }
+}
+
+function logout() {
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginScreen').style.display = 'flex';
+  document.getElementById('loginScreen').style.opacity = '1';
+  currentPin = '';
+  updateDots();
+}
+
+// Keyboard input for PIN
+document.addEventListener('keydown', e => {
+  if (document.getElementById('loginScreen').style.display !== 'none' &&
+      document.getElementById('loginScreen').style.display !== '') {
+    return;
+  }
+  if (document.getElementById('loginScreen').style.display === 'flex' ||
+      document.getElementById('loginScreen').style.display === '') {
+    if (e.key >= '0' && e.key <= '9') enterPin(e.key);
+    if (e.key === 'Backspace') deletePin();
+  }
+});
+
+// ============================================================
+//  TAB NAVIGATION
+// ============================================================
+const tabTitles = {
+  analytics: ['Analíticas', 'Resumen de visitas al sitio'],
+  activity: ['Historial de actividad', 'Registro de cuándo visitó cada página'],
+  pages: ['Páginas', 'Estadísticas por sección del sitio'],
+};
+
+function showTab(tabId, btn) {
+  document.querySelectorAll('.tab-content-panel').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.sidebar-link').forEach(l => l.classList.remove('active'));
+  document.getElementById('tab-' + tabId).classList.add('active');
+  btn.classList.add('active');
+  document.getElementById('tabTitle').textContent = tabTitles[tabId][0];
+  document.getElementById('tabSub').textContent = tabTitles[tabId][1];
+}
+
+// ============================================================
+//  ACTIVITY FILTER STATE
+// ============================================================
+let activityFilter = 'all';
+
+// ============================================================
+//  ANALYTICS DATA (from localStorage)
+// ============================================================
+function getAnalytics() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { visits: [] };
+  } catch { return { visits: [] }; }
+}
+
+function initDashboard() {
+  updateClock();
+  setInterval(updateClock, 1000);
+  loadAnalytics();
+  setInterval(loadAnalytics, 30000); // refresh every 30s
+}
+
+function updateClock() {
+  const now = new Date();
+  document.getElementById('currentDateTime').textContent =
+    now.toLocaleDateString('es-ES', { weekday:'short', day:'numeric', month:'short' }) +
+    ' ' + now.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+
+function loadAnalytics() {
+  const data = getAnalytics();
+  const visits = data.visits || [];
+
+  // Total
+  document.getElementById('totalVisits').textContent = visits.length;
+  document.getElementById('totalVisitsSub').textContent =
+    visits.length > 0 ? `↑ ${visits.length} visita${visits.length !== 1 ? 's' : ''} registrada${visits.length !== 1 ? 's' : ''}` : 'Sin visitas aún';
+
+  // Today
+  const today = new Date().toDateString();
+  const todayVisits = visits.filter(v => new Date(v.ts).toDateString() === today);
+  document.getElementById('todayVisits').textContent = todayVisits.length;
+  document.getElementById('todayVisitsSub').textContent = todayVisits.length > 0
+    ? `última: ${timeAgo(todayVisits[todayVisits.length-1].ts)}`
+    : 'ninguna hoy';
+
+  // Total page views
+  document.getElementById('totalPages').textContent = visits.length;
+
+  // Last visit
+  if (visits.length > 0) {
+    const last = visits[visits.length - 1];
+    const d = new Date(last.ts);
+    document.getElementById('lastVisitTime').textContent =
+      d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit' });
+    document.getElementById('lastVisitDate').textContent =
+      d.toLocaleDateString('es-ES', { day:'numeric', month:'long' });
+  } else {
+    document.getElementById('lastVisitTime').textContent = '—';
+    document.getElementById('lastVisitDate').textContent = 'aún no hay visitas';
+  }
+
+  // Activity badge
+  document.getElementById('activityBadge').textContent = visits.length || '—';
+
+  renderHourChart(visits);
+  renderWeekChart(visits);
+  renderTopPages(visits);
+  renderActivityList(visits);
+  renderPagesTable(visits);
+}
+
+function timeAgo(ts) {
+  const diff = Date.now() - new Date(ts).getTime();
+  const mins = Math.floor(diff / 60000);
+  const hrs = Math.floor(mins / 60);
+  const days = Math.floor(hrs / 24);
+  if (days > 0) return `hace ${days}d`;
+  if (hrs > 0) return `hace ${hrs}h`;
+  if (mins > 0) return `hace ${mins}m`;
+  return 'ahora mismo';
+}
+
+// Hour chart
+function renderHourChart(visits) {
+  const hours = Array(24).fill(0);
+  visits.forEach(v => { hours[new Date(v.ts).getHours()]++; });
+  const max = Math.max(...hours, 1);
+  const container = document.getElementById('hourChart');
+  container.innerHTML = '';
+  hours.forEach((count, h) => {
+    const pct = (count / max) * 100;
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${Math.max(pct, count > 0 ? 8 : 2)}%" data-value="${count} visita${count !== 1 ? 's' : ''}"></div>
+      </div>
+      <div class="bar-label">${h % 3 === 0 ? h + 'h' : ''}</div>
+    `;
+    container.appendChild(group);
+  });
+}
+
+// Week chart
+function renderWeekChart(visits) {
+  const days = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toDateString();
+    const label = d.toLocaleDateString('es-ES', { weekday: 'short' });
+    days.push({ key, label, count: 0 });
+  }
+  visits.forEach(v => {
+    const key = new Date(v.ts).toDateString();
+    const day = days.find(d => d.key === key);
+    if (day) day.count++;
+  });
+  const max = Math.max(...days.map(d => d.count), 1);
+  const container = document.getElementById('weekChart');
+  container.innerHTML = '';
+  days.forEach(day => {
+    const pct = (day.count / max) * 100;
+    const group = document.createElement('div');
+    group.className = 'bar-group';
+    group.innerHTML = `
+      <div class="bar-wrap">
+        <div class="bar" style="height:${Math.max(pct, day.count > 0 ? 10 : 2)}%;background:linear-gradient(to top, rgba(96,165,250,0.4), rgba(96,165,250,0.8))" data-value="${day.count}"></div>
+      </div>
+      <div class="bar-label">${day.label}</div>
+    `;
+    container.appendChild(group);
+  });
+}
+
+// Top pages
+function renderTopPages(visits) {
+  const counts = {};
+  visits.forEach(v => { counts[v.page] = (counts[v.page] || 0) + 1; });
+  const sorted = Object.entries(counts).sort((a,b) => b[1] - a[1]).slice(0, 5);
+  const total = visits.length || 1;
+  const container = document.getElementById('topPagesList');
+  if (sorted.length === 0) {
+    container.innerHTML = '<div style="color:var(--muted);font-size:0.82rem;padding:1rem 0;">Sin datos aún</div>';
+    return;
+  }
+  container.innerHTML = sorted.map(([page, count]) => {
+    const pct = Math.round((count / total) * 100);
+    return `
+      <div style="margin-bottom:0.9rem;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;">
+          <span style="font-size:0.82rem;">${PAGE_LABELS[page] || page}</span>
+          <span style="font-size:0.78rem;color:var(--muted);">${count} · ${pct}%</span>
+        </div>
+        <div class="progress-bar-wrap"><div class="progress-bar-fill" style="width:${pct}%"></div></div>
+      </div>
+    `;
+  }).join('');
+}
+
+// Activity summary helpers
+function computeStreak(visits) {
+  if (visits.length === 0) return 0;
+  const days = [...new Set(visits.map(v => new Date(v.ts).toDateString()))].sort((a, b) => new Date(b) - new Date(a));
+  let streak = 0;
+  let check = new Date(); check.setHours(0,0,0,0);
+  for (const day of days) {
+    const d = new Date(day); d.setHours(0,0,0,0);
+    const diff = Math.round((check - d) / 86400000);
+    if (diff <= 1) { streak++; check = d; }
+    else break;
+  }
+  return streak;
+}
+
+function computeSessions(visits) {
+  if (visits.length === 0) return [];
+  const GAP = 30 * 60 * 1000;
+  const sessions = []; let cur = [visits[0]];
+  for (let i = 1; i < visits.length; i++) {
+    if (new Date(visits[i].ts) - new Date(visits[i-1].ts) > GAP) { sessions.push(cur); cur = []; }
+    cur.push(visits[i]);
+  }
+  sessions.push(cur);
+  return sessions;
+}
+
+function renderActivitySummary(visits) {
+  const sessions = computeSessions(visits);
+  document.getElementById('actSessions').textContent = sessions.length || '—';
+
+  const streak = computeStreak(visits);
+  document.getElementById('actStreak').textContent = streak || '0';
+  document.getElementById('actStreakSub').textContent = streak === 1 ? 'día seguido' : 'días seguidos';
+
+  const uniqueDays = new Set(visits.map(v => new Date(v.ts).toDateString())).size;
+  document.getElementById('actAvgDay').textContent = uniqueDays > 0 ? (visits.length / uniqueDays).toFixed(1) : '—';
+  document.getElementById('actAvgDaySub').textContent = uniqueDays > 0 ? `en ${uniqueDays} día${uniqueDays !== 1 ? 's' : ''} activo${uniqueDays !== 1 ? 's' : ''}` : 'sin datos';
+
+  const hours = Array(24).fill(0);
+  visits.forEach(v => { hours[new Date(v.ts).getHours()]++; });
+  const peak = hours.indexOf(Math.max(...hours));
+  document.getElementById('actPeakHour').textContent = visits.length > 0 ? `${peak}:00` : '—';
+  document.getElementById('actPeakHourSub').textContent = visits.length > 0 ? `${hours[peak]} visita${hours[peak] !== 1 ? 's' : ''} a esa hora` : 'hora del día';
+}
+
+function renderActivityFilters(visits) {
+  const container = document.getElementById('activityFilters');
+  if (!container) return;
+  const pages = [...new Set(visits.map(v => v.page))];
+  const all = `<button class="filter-pill ${activityFilter === 'all' ? 'active' : ''}" onclick="setActivityFilter('all')">Todos (${visits.length})</button>`;
+  const pills = pages.map(p => {
+    const count = visits.filter(v => v.page === p).length;
+    return `<button class="filter-pill ${activityFilter === p ? 'active' : ''}" onclick="setActivityFilter('${p}')">${PAGE_LABELS[p] || p} (${count})</button>`;
+  });
+  container.innerHTML = all + pills.join('');
+}
+
+// Activity list
+function renderActivityList(visits) {
+  renderActivitySummary(visits);
+  renderActivityFilters(visits);
+
+  const container = document.getElementById('activityList');
+  if (visits.length === 0) {
+    container.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted);font-size:0.85rem;">No hay actividad registrada aún.</div>';
+    return;
+  }
+
+  const filtered = activityFilter === 'all' ? visits : visits.filter(v => v.page === activityFilter);
+  if (filtered.length === 0) {
+    container.innerHTML = '<div style="padding:2rem;text-align:center;color:var(--muted);font-size:0.85rem;">Sin visitas para esta página.</div>';
+    return;
+  }
+
+  const SESSION_GAP = 30 * 60 * 1000;
+  const recent = [...filtered].reverse().slice(0, 100);
+  const dotClasses = {
+    'index.html': 'dot-visit',
+    'gallery.html': 'dot-gallery',
+    'message.html': 'dot-message',
+    'projects.html': 'dot-projects',
+    'about.html': 'dot-about',
+  };
+
+  let html = '';
+  recent.forEach((v, idx) => {
+    if (idx > 0) {
+      const gap = new Date(recent[idx-1].ts) - new Date(v.ts);
+      if (gap > SESSION_GAP) {
+        const gapMins = Math.floor(gap / 60000);
+        const gapText = gapMins >= 60 ? `${Math.floor(gapMins/60)}h ${gapMins%60}m` : `${gapMins}m`;
+        html += `<div class="session-separator"><span class="sep-line"></span><span>${gapText} de pausa</span><span class="sep-line"></span></div>`;
+      }
+    }
+    const d = new Date(v.ts);
+    const timeStr = d.toLocaleTimeString('es-ES', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+    const dateStr = d.toLocaleDateString('es-ES', { day:'numeric', month:'short' });
+    const visitNum = filtered.length - idx;
+    html += `
+      <div class="activity-item">
+        <div class="activity-dot ${dotClasses[v.page] || 'dot-visit'}"></div>
+        <div class="activity-info">
+          <div class="activity-page">
+            ${PAGE_LABELS[v.page] || v.page}
+            <span style="font-size:0.68rem;color:var(--muted);font-family:var(--mono);margin-left:0.5rem;">#${visitNum}</span>
+          </div>
+          <div class="activity-meta">${dateStr} · ${v.device || 'Desconocido'} · <span style="color:var(--text);opacity:0.65;">${timeAgo(v.ts)}</span></div>
+        </div>
+        <div class="activity-time">${timeStr}</div>
+      </div>
+    `;
+  });
+  container.innerHTML = html;
+}
+
+function setActivityFilter(page) {
+  activityFilter = page;
+  renderActivityList((getAnalytics().visits || []));
+}
+
+function exportActivityCSV() {
+  const visits = getAnalytics().visits || [];
+  if (visits.length === 0) { toast('No hay datos para exportar', 'error'); return; }
+  const rows = ['Fecha,Hora,Página,Dispositivo'];
+  visits.forEach(v => {
+    const d = new Date(v.ts);
+    rows.push(`${d.toLocaleDateString('es-ES')},${d.toLocaleTimeString('es-ES')},"${PAGE_LABELS[v.page] || v.page}","${v.device || 'Desconocido'}"`);
+  });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `parati-analytics-${new Date().toISOString().split('T')[0]}.csv`;
+  a.click();
+  toast('CSV exportado ✓', 'success');
+}
+
+// Pages table
+function renderPagesTable(visits) {
+  const counts = {};
+  const lastVisit = {};
+  visits.forEach(v => {
+    counts[v.page] = (counts[v.page] || 0) + 1;
+    if (!lastVisit[v.page] || v.ts > lastVisit[v.page]) lastVisit[v.page] = v.ts;
+  });
+  const pages = Object.keys(PAGE_LABELS);
+  const total = visits.length || 1;
+  const tbody = document.getElementById('pagesTableBody');
+  if (visits.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:2rem;">Sin datos aún.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = pages.map(page => {
+    const count = counts[page] || 0;
+    const pct = Math.round((count / total) * 100);
+    const last = lastVisit[page] ? new Date(lastVisit[page]).toLocaleString('es-ES', { day:'numeric', month:'short', hour:'2-digit', minute:'2-digit' }) : '—';
+    return `
+      <tr>
+        <td><span class="page-pill">${PAGE_LABELS[page]}</span></td>
+        <td style="font-weight:500;">${count}</td>
+        <td>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" style="width:${pct}%"></div>
+          </div>
+          <span style="font-size:0.7rem;color:var(--muted);">${pct}%</span>
+        </td>
+        <td style="color:var(--muted);font-size:0.82rem;">${last}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+function clearActivity() {
+  if (!confirm('¿Eliminar todo el historial de visitas?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  loadAnalytics();
+  toast('Historial eliminado', 'success');
+}
+
+// ============================================================
+//  TOAST
+// ============================================================
+function toast(msg, type = 'success') {
+  const container = document.getElementById('toastContainer');
+  const t = document.createElement('div');
+  t.className = `toast-msg ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✓' : '✕'}</span> ${msg}`;
+  container.appendChild(t);
+  setTimeout(() => t.remove(), 3500);
+}
+</script>
+</body>
+</html>

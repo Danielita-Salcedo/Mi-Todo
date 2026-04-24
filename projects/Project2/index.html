@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notas para ti</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300&family=DM+Sans:wght@300;400&display=swap');
+
+    :root {
+      --rose: #e8a0bf;
+      --lilac: #c9a8e0;
+      --bg: #080810;
+      --card: #12121c;
+      --border: rgba(255,255,255,0.07);
+      --text: #f0eaf4;
+      --muted: #7a7088;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background-image:
+        radial-gradient(ellipse 50% 50% at 70% 20%, rgba(201,168,224,0.06) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 40% at 20% 80%, rgba(232,160,191,0.05) 0%, transparent 60%);
+    }
+
+    .label {
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--rose);
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 5vw, 3.5rem);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--text);
+      text-align: center;
+      margin-bottom: 3rem;
+    }
+
+    .note-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 3rem;
+      max-width: 500px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 2rem;
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .note-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--rose), transparent);
+    }
+
+    .note-text {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.4rem;
+      font-style: italic;
+      font-weight: 300;
+      color: var(--text);
+      line-height: 1.7;
+      transition: all 0.4s ease;
+    }
+
+    .note-text.fade { opacity: 0; transform: translateY(10px); }
+
+    .btn-generate {
+      padding: 0.9rem 2.5rem;
+      background: transparent;
+      border: 1px solid var(--rose);
+      color: var(--rose);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.82rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      border-radius: 50px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .btn-generate:hover {
+      background: var(--rose);
+      color: var(--bg);
+      box-shadow: 0 0 30px rgba(232,160,191,0.2);
+    }
+
+    .counter {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 1.5rem;
+      letter-spacing: 0.1em;
+    }
+
+    .sparkle-container {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 100;
+    }
+
+    .sp {
+      position: absolute;
+      font-size: 1rem;
+      animation: spAnim 1.5s ease forwards;
+      pointer-events: none;
+    }
+
+    @keyframes spAnim {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-60px) scale(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sparkle-container" id="sparkles"></div>
+
+  <div class="label">Proyecto para ti</div>
+  <h1>Notas de amor</h1>
+
+  <div class="note-card">
+    <div class="note-text" id="noteText">
+      Haz clic para recibir un mensaje ♡
+    </div>
+  </div>
+
+  <button class="btn-generate" onclick="newNote(this)">
+    <span>Nueva nota</span> ✦
+  </button>
+
+  <div class="counter" id="counter">0 notas leídas</div>
+
+  <script>
+    const notes = [
+      "Eres la razón por la que sonrío sin motivo aparente.",
+      "Cada día que pasa, me enamoro más de ti.",
+      "Tu voz es mi canción favorita.",
+      "No existe lugar en el mundo donde no quiera estar contigo.",
+      "Eres el hogar que siempre busqué.",
+      "Me gusta cómo me miras cuando crees que no me doy cuenta.",
+      "Tú haces que lo ordinario se sienta extraordinario.",
+      "Gracias por existir exactamente como eres.",
+      "Tu felicidad es lo más importante para mí.",
+      "Eres mi persona favorita en el mundo entero.",
+      "Cada momento contigo es un regalo que atesoro.",
+      "Contigo, todo tiene más sentido.",
+      "Eres la parte favorita de mis días.",
+      "Me siento el más afortunado cuando estás a mi lado.",
+      "Tus ojos cuentan historias que me pierdo en ellas.",
+      "Te elegiría mil veces en mil vidas diferentes.",
+      "Eres exactamente lo que necesitaba, sin saberlo.",
+      "Cuando pienso en mi futuro, siempre estás ahí.",
+    ];
+
+    let count = 0;
+    let lastIndex = -1;
+
+    function newNote(btn) {
+      const el = document.getElementById('noteText');
+      el.classList.add('fade');
+
+      // Sparkles
+      for (let i = 0; i < 8; i++) {
+        const rect = btn.getBoundingClientRect();
+        const sp = document.createElement('div');
+        sp.className = 'sp';
+        sp.textContent = ['✦','♡','✿','◇'][Math.floor(Math.random() * 4)];
+        sp.style.left = (rect.left + rect.width/2 + (Math.random()-0.5)*100) + 'px';
+        sp.style.top = (rect.top + (Math.random()-0.5)*40) + 'px';
+        sp.style.color = Math.random() > 0.5 ? '#e8a0bf' : '#c9a8e0';
+        sp.style.animationDelay = (Math.random() * 0.3) + 's';
+        document.getElementById('sparkles').appendChild(sp);
+        setTimeout(() => sp.remove(), 1800);
+      }
+
+      setTimeout(() => {
+        let idx;
+        do { idx = Math.floor(Math.random() * notes.length); } while (idx === lastIndex);
+        lastIndex = idx;
+        el.textContent = notes[idx];
+        el.classList.remove('fade');
+        count++;
+        document.getElementById('counter').textContent = `${count} nota${count !== 1 ? 's' : ''} leída${count !== 1 ? 's' : ''}`;
+      }, 350);
+    }
+  </script>
+</body>
+</html>

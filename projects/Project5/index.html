@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Una Sorpresa Especial Para Ti ❤️</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+            background-size: 400% 400%;
+            animation: gradientShift 8s ease infinite;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animación del fondo */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* Partículas flotantes de fondo */
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.8);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: float 6s linear infinite;
+        }
+
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) translateX(0px);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100vh) translateX(100px);
+                opacity: 0;
+            }
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53, #feca57);
+            padding: 40px 30px;
+            text-align: center;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255,255,255,0.1), transparent);
+            animation: shimmer 3s linear infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        .header h1 {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-size: 3rem;
+            margin-bottom: 15px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.95;
+            font-weight: 300;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Control de música */
+        .music-control {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: white;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .music-control:hover {
+            background: rgba(255, 255, 255, 0.3);
+            transform: scale(1.1);
+        }
+
+        /* Pantalla inicial con la carta */
+        .letter-screen {
+            padding: 60px 20px;
+            text-align: center;
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .letter-envelope {
+            width: 250px;
+            height: 160px;
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0, #fdcb6e);
+            border-radius: 15px;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+            margin-bottom: 40px;
+        }
+
+        .letter-envelope:hover {
+            transform: translateY(-10px) scale(1.05);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.3);
+        }
+
+        .letter-envelope::before {
+            content: '💌';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 4rem;
+            animation: pulse 2s infinite;
+            z-index: 10;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .letter-envelope::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 125px solid transparent;
+            border-right: 125px solid transparent;
+            border-top: 80px solid #e17055;
+            border-radius: 10px 10px 0 0;
+        }
+
+        .letter-instruction {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .letter-subtitle {
+            font-size: 1.1rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+            font-weight: 300;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+        }
+
+        /* Pantalla del PDF con mejor presentación */
+        .pdf-screen {
+            display: none;
+            padding: 25px;
+            text-align: center;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .pdf-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .pdf-title {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            font-size: 2rem;
+            color: #667eea;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+
+        .pdf-viewer {
+            width: 100%;
+            height: 75vh;
+            min-height: 600px;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            background: white;
+        }
+
+        .download-btn {
+            margin-top: 25px;
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea, #764ba2, #f093fb);
+            color: white;
+            padding: 15px 35px;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+            font-size: 1rem;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(102, 126, 234, 0.4);
+        }
+
+        .back-btn {
+            margin-top: 15px;
+            margin-left: 20px;
+            background: linear-gradient(135deg, #ff6b6b, #ff8e53);
+            color: white;
+            padding: 10px 25px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+        }
+
+        .back-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        /* Corazones flotantes mejorados */
+        .heart {
+            position: absolute;
+            font-size: 2.5rem;
+            color: #e74c3c;
+            pointer-events: none;
+            z-index: 1000;
+            filter: drop-shadow(2px 2px 4px rgba(0,0,0,0.3));
+        }
+
+        .heart-float {
+            animation: floatUpAndDisappear 4s ease-out forwards;
+        }
+
+        @keyframes floatUpAndDisappear {
+            0% {
+                opacity: 1;
+                transform: translateY(0px) rotate(0deg) scale(0.5);
+            }
+            30% {
+                opacity: 1;
+                transform: translateY(-80px) rotate(120deg) scale(1);
+            }
+            70% {
+                opacity: 0.8;
+                transform: translateY(-150px) rotate(240deg) scale(0.8);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-250px) rotate(360deg) scale(0.3);
+                display: none;
+            }
+        }
+
+        @keyframes fallDown {
+            0% {
+                opacity: 0;
+                transform: translateY(-50px) rotate(0deg);
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.4;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(100vh) rotate(360deg);
+            }
+        }
+
+        /* Efectos de aparición mejorados */
+        .pdf-screen.show {
+            display: block;
+            animation: slideInUp 1s ease-out;
+        }
+
+        @keyframes slideInUp {
+            from { 
+                opacity: 0; 
+                transform: translateY(50px) scale(0.95);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .letter-screen.hide {
+            animation: slideOutUp 0.8s ease-in forwards;
+        }
+
+        @keyframes slideOutUp {
+            from { 
+                opacity: 1; 
+                transform: translateY(0) scale(1);
+            }
+            to { 
+                opacity: 0; 
+                transform: translateY(-50px) scale(0.95);
+            }
+        }
+
+        /* Responsive Design mejorado */
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5rem;
+            }
+            
+            .header p {
+                font-size: 1rem;
+            }
+            
+            .pdf-viewer {
+                height: 70vh;
+                min-height: 500px;
+            }
+            
+            .pdf-title {
+                font-size: 1.7rem;
+            }
+            
+            .container {
+                margin: 10px;
+                border-radius: 20px;
+            }
+            
+            .header {
+                padding: 30px 20px;
+            }
+            
+            .letter-screen {
+                padding: 40px 15px;
+            }
+            
+            .letter-envelope {
+                width: 200px;
+                height: 130px;
+            }
+            
+            .letter-envelope::before {
+                font-size: 3rem;
+            }
+            
+            .letter-envelope::after {
+                border-left: 100px solid transparent;
+                border-right: 100px solid transparent;
+                border-top: 65px solid #e17055;
+            }
+            
+            .letter-instruction {
+                font-size: 1.7rem;
+            }
+            
+            .music-control {
+                width: 45px;
+                height: 45px;
+                top: 15px;
+                right: 15px;
+                font-size: 1.3rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .pdf-viewer {
+                height: 60vh;
+                min-height: 400px;
+            }
+            
+            .pdf-title {
+                font-size: 1.5rem;
+            }
+            
+            .download-btn {
+                padding: 12px 25px;
+                font-size: 0.9rem;
+            }
+            
+            .letter-envelope {
+                width: 170px;
+                height: 110px;
+            }
+            
+            .letter-envelope::before {
+                font-size: 2.5rem;
+            }
+            
+            .letter-envelope::after {
+                border-left: 85px solid transparent;
+                border-right: 85px solid transparent;
+                border-top: 55px solid #e17055;
+            }
+            
+            .letter-instruction {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Control de música -->
+    <button class="music-control" id="musicControl" onclick="toggleMusic()">🎵</button>
+    
+    <audio id="backgroundMusic" loop autoplay>
+        <source src="musica-romantica.mp3" type="audio/mpeg">
+        <source src="musica-romantica.ogg" type="audio/ogg">
+        <!-- Tu navegador no soporta el elemento de audio -->
+    </audio>
+
+    <div class="container">
+        <div class="header">
+            <h1>Una Sorpresa Especial Para Ti ❤️</h1>
+            <p>Tienes una carta esperándote...</p>
+        </div>
+        
+        <!-- Pantalla inicial con la carta -->
+        <div class="letter-screen" id="letterScreen">
+            <div class="letter-envelope" id="letterEnvelope">
+            </div>
+            <div class="letter-instruction">¡Tienes una carta! 💌</div>
+            <div class="letter-subtitle">Haz clic en la carta para abrirla</div>
+        </div>
+        
+        <!-- Pantalla del PDF -->
+        <div class="pdf-screen" id="pdfScreen">
+            <button class="back-btn" onclick="goBack()">← Volver a la carta</button>
+            
+            <div class="pdf-container">
+                <div class="pdf-title">Tu Regalo Especial 💝</div>
+                
+                <iframe 
+                    class="pdf-viewer" 
+                    id="pdfViewer"
+                    src=""
+                    type="application/pdf">
+                    <p>Tu navegador no puede mostrar archivos PDF. 
+                    <a href="EresMiTodo.pdf" class="download-btn">Descargar PDF</a></p>
+                </iframe>
+                
+                <a href="EresMiTodo.pdf" class="download-btn" download>
+                    📱 Descargar para ver en móvil
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let musicPlaying = true; // Cambiado a true por defecto
+        const music = document.getElementById('backgroundMusic');
+        const musicControl = document.getElementById('musicControl');
+
+        function toggleMusic() {
+            if (musicPlaying) {
+                music.pause();
+                musicControl.innerHTML = '🎵';
+                musicControl.style.opacity = '0.7';
+                musicPlaying = false;
+            } else {
+                music.play().catch(e => {
+                    console.log('No se pudo reproducir la música:', e);
+                });
+                musicControl.innerHTML = '🎶';
+                musicControl.style.opacity = '1';
+                musicPlaying = true;
+            }
+        }
+
+        // Reproducir música automáticamente al cargar
+        function tryAutoPlay() {
+            music.play().then(() => {
+                musicPlaying = true;
+                musicControl.innerHTML = '🎶';
+                musicControl.style.opacity = '1';
+            }).catch(() => {
+                // Si no se puede reproducir automáticamente, mostrar que está "activa"
+                musicPlaying = true;
+                musicControl.innerHTML = '🎶';
+                musicControl.style.opacity = '1';
+            });
+        }
+
+        function createHeart(x, y) {
+            const hearts = ['❤️', '💕', '💖', '💗', '💝'];
+            const heart = document.createElement('div');
+            heart.className = 'heart heart-float';
+            heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            
+            // Añadir variación en el tamaño
+            const size = 0.8 + Math.random() * 0.4;
+            heart.style.fontSize = (2.5 * size) + 'rem';
+            
+            document.body.appendChild(heart);
+            
+            // Eliminar el corazón después de la animación (tiempo sincronizado con la animación)
+            setTimeout(() => {
+                if (heart.parentNode) {
+                    heart.parentNode.removeChild(heart);
+                }
+            }, 4200); // Un poco más que la duración de la animación
+        }
+
+        function createMultipleHearts(centerX, centerY) {
+            const heartCount = 20;
+            
+            for (let i = 0; i < heartCount; i++) {
+                setTimeout(() => {
+                    const offsetX = (Math.random() - 0.5) * 300;
+                    const offsetY = (Math.random() - 0.5) * 150;
+                    createHeart(centerX + offsetX, centerY + offsetY);
+                }, i * 80);
+            }
+            
+            // Limpiar cualquier corazón que pueda haber quedado después de 6 segundos
+            setTimeout(() => {
+                const remainingHearts = document.querySelectorAll('.heart-float');
+                remainingHearts.forEach(heart => {
+                    if (heart.parentNode) {
+                        heart.parentNode.removeChild(heart);
+                    }
+                });
+            }, 6000);
+        }
+
+        function openLetter(event) {
+            const rect = event.target.getBoundingClientRect();
+            const centerX = rect.left + rect.width / 2;
+            const centerY = rect.top + rect.height / 2;
+            
+            // Crear corazones flotantes
+            createMultipleHearts(centerX, centerY);
+            
+            // La música ya debería estar sonando, pero por si acaso
+            if (!musicPlaying) {
+                tryAutoPlay();
+            }
+            
+            setTimeout(() => {
+                document.getElementById('letterScreen').classList.add('hide');
+                
+                setTimeout(() => {
+                    document.getElementById('letterScreen').style.display = 'none';
+                    document.getElementById('pdfScreen').classList.add('show');
+                    
+                    // Cargar el PDF solo cuando se abre la carta
+                    document.getElementById('pdfViewer').src = 'EresMiTodo.pdf#toolbar=1&navpanes=1&scrollbar=1&page=1&view=FitH';
+                    
+                    // Cambiar el título del header
+                    document.querySelector('.header h1').innerHTML = 'Tu Regalo Especial ❤️';
+                    document.querySelector('.header p').innerHTML = 'Hecho con amor especialmente para ti';
+                }, 800);
+            }, 1800);
+        }
+
+        function goBack() {
+            document.getElementById('pdfScreen').classList.remove('show');
+            document.getElementById('pdfScreen').style.display = 'none';
+            document.getElementById('letterScreen').style.display = 'flex';
+            document.getElementById('letterScreen').classList.remove('hide');
+            
+            // Limpiar el PDF
+            document.getElementById('pdfViewer').src = '';
+            
+            // Restaurar el título original
+            document.querySelector('.header h1').innerHTML = 'Una Sorpresa Especial Para Ti ❤️';
+            document.querySelector('.header p').innerHTML = 'Tienes una carta esperándote...';
+        }
+
+        // Crear partículas flotantes de fondo
+        function createParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'particle';
+            particle.style.left = Math.random() * 100 + 'vw';
+            particle.style.animationDelay = Math.random() * 6 + 's';
+            particle.style.animationDuration = (4 + Math.random() * 4) + 's';
+            document.body.appendChild(particle);
+            
+            setTimeout(() => {
+                particle.remove();
+            }, 8000);
+        }
+
+        // Añadir eventos
+        document.getElementById('letterEnvelope').addEventListener('click', openLetter);
+
+        // Crear partículas periódicamente
+        setInterval(createParticle, 300);
+
+        // Corazones de fondo ocasionales - cayendo de arriba
+        function randomBackgroundHeart() {
+            const x = Math.random() * window.innerWidth;
+            const y = -50; // Empezar desde arriba
+            
+            const hearts = ['💕', '💖', '💗'];
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.innerHTML = hearts[Math.floor(Math.random() * hearts.length)];
+            heart.style.left = x + 'px';
+            heart.style.top = y + 'px';
+            heart.style.fontSize = '1.2rem';
+            heart.style.opacity = '0.6';
+            heart.style.animation = 'fallDown 8s ease-in forwards';
+            
+            document.body.appendChild(heart);
+            
+            setTimeout(() => {
+                heart.remove();
+            }, 8000);
+        }
+
+        setInterval(randomBackgroundHeart, 4000);
+
+        // Inicializar música y activar con primera interacción
+        let audioInitialized = false;
+        
+        window.addEventListener('load', () => {
+            // Configurar el botón como activo desde el inicio
+            musicControl.innerHTML = '🎶';
+            musicControl.style.opacity = '1';
+            
+            // Intentar reproducir inmediatamente
+            tryAutoPlay();
+        });
+
+        // Activar audio con cualquier clic en la página
+        document.addEventListener('click', function initAudio() {
+            if (!audioInitialized) {
+                music.play().catch(e => console.log('Audio bloqueado:', e));
+                audioInitialized = true;
+                musicPlaying = true;
+                musicControl.innerHTML = '🎶';
+                musicControl.style.opacity = '1';
+            }
+        }, { once: false });
+
+        // También intentar con mousemove (primera vez que mueven el mouse)
+        document.addEventListener('mousemove', function initAudioMove() {
+            if (!audioInitialized) {
+                music.play().catch(e => console.log('Audio bloqueado:', e));
+                audioInitialized = true;
+                musicPlaying = true;
+                musicControl.innerHTML = '🎶';
+                musicControl.style.opacity = '1';
+                // Remover este listener después de usarlo
+                document.removeEventListener('mousemove', initAudioMove);
+            }
+        });
+    </script>
+</body>
+</html>

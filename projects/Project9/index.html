@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recuérdame</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f0d18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      padding: 1.5rem 1rem;
+      color: #e8e0f0;
+    }
+    h1 {
+      font-size: clamp(1.3rem, 5vw, 1.9rem);
+      text-align: center;
+      color: #e8a0bf;
+      font-style: italic;
+      margin-bottom: 0.3rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 0.83rem;
+      margin-bottom: 1.2rem;
+    }
+    .stats {
+      display: flex;
+      gap: 1.5rem;
+      margin-bottom: 1.4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #666;
+      font-family: Arial, sans-serif;
+    }
+    .stats span { color: #e8a0bf; }
+
+    /* Grid */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(6px, 1.5vw, 10px);
+      max-width: 400px;
+      width: 100%;
+    }
+    @media (max-width: 380px) {
+      .grid { max-width: 320px; gap: 6px; }
+    }
+
+    /* Card */
+    .card {
+      aspect-ratio: 1;
+      cursor: pointer;
+      perspective: 600px;
+    }
+    .card-inner {
+      width: 100%; height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .card.flipped .card-inner { transform: rotateY(180deg); }
+    .card.matched .card-inner { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-back {
+      background: linear-gradient(145deg, #1e1a2e, #18142a);
+      border: 1px solid rgba(232,160,191,0.18);
+      font-size: clamp(1rem, 3vw, 1.3rem);
+      color: rgba(232,160,191,0.2);
+    }
+    .card-back::after { content: '♡'; }
+
+    .card-front {
+      background: linear-gradient(145deg, #221e35, #1c1830);
+      border: 1px solid rgba(232,160,191,0.3);
+      font-size: clamp(1.3rem, 4vw, 1.8rem);
+      transform: rotateY(180deg);
+    }
+    .card.matched .card-front {
+      background: linear-gradient(145deg, rgba(232,160,191,0.12), rgba(201,168,224,0.08));
+      border-color: rgba(232,160,191,0.45);
+      box-shadow: 0 0 18px rgba(232,160,191,0.15);
+    }
+
+    /* Win screen */
+    .win-screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1rem;
+    }
+    .win-screen.visible { display: flex; }
+    .win-symbol { font-size: 3.5rem; color: rgba(232,160,191,0.7); margin-bottom: 0.5rem; }
+    .win-title { font-size: clamp(1.2rem, 4vw, 1.7rem); color: #e8a0bf; font-style: italic; }
+    .win-msg { font-size: clamp(0.9rem, 2.5vw, 1rem); color: #bbb; line-height: 1.7; max-width: 360px; }
+    .win-msg em { color: #e8a0bf; font-style: italic; }
+    .btn-restart {
+      margin-top: 0.5rem;
+      padding: 0.65rem 1.8rem;
+      background: transparent;
+      border: 1px solid rgba(232,160,191,0.35);
+      border-radius: 50px;
+      color: #e8a0bf;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.1em;
+      transition: background 0.2s;
+    }
+    .btn-restart:hover { background: rgba(232,160,191,0.08); }
+  </style>
+</head>
+<body>
+  <h1>Recuérdame</h1>
+  <p class="subtitle">Encuentra cada par — ♡ por ♡</p>
+
+  <div class="stats">
+    <div>Intentos: <span id="movesCount">0</span></div>
+    <div>Pares: <span id="pairsCount">0</span>/8</div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+
+  <div class="win-screen" id="winScreen">
+    <div class="win-symbol">♡</div>
+    <div class="win-title">¡Lo lograste!</div>
+    <p class="win-msg" id="winMsg"></p>
+    <button class="btn-restart" onclick="init()">Jugar de nuevo ↺</button>
+  </div>
+
+  <script>
+    const SYMBOLS = ['♡', '✦', '✿', '◇', '♪', '✾', '❀', '◈'];
+
+    let cards = [], flipped = [], matched = 0, moves = 0, locked = false;
+
+    function shuffle(arr) {
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function init() {
+      matched = 0; moves = 0; flipped = []; locked = false;
+      document.getElementById('movesCount').textContent = '0';
+      document.getElementById('pairsCount').textContent = '0';
+      document.getElementById('winScreen').classList.remove('visible');
+
+      const grid = document.getElementById('grid');
+      grid.style.display = 'grid';
+      grid.innerHTML = '';
+
+      cards = shuffle([...SYMBOLS, ...SYMBOLS]);
+
+      cards.forEach((sym, i) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.dataset.symbol = sym;
+        card.dataset.index = i;
+        card.innerHTML = `
+          <div class="card-inner">
+            <div class="card-face card-back"></div>
+            <div class="card-face card-front">${sym}</div>
+          </div>`;
+        card.addEventListener('click', () => flip(card));
+        grid.appendChild(card);
+      });
+    }
+
+    function flip(card) {
+      if (locked || card.classList.contains('flipped') || card.classList.contains('matched')) return;
+      card.classList.add('flipped');
+      flipped.push(card);
+
+      if (flipped.length === 2) {
+        locked = true;
+        moves++;
+        document.getElementById('movesCount').textContent = moves;
+
+        if (flipped[0].dataset.symbol === flipped[1].dataset.symbol) {
+          flipped.forEach(c => c.classList.add('matched'));
+          matched++;
+          document.getElementById('pairsCount').textContent = matched;
+          flipped = [];
+          locked = false;
+          if (matched === SYMBOLS.length) setTimeout(showWin, 500);
+        } else {
+          setTimeout(() => {
+            flipped.forEach(c => c.classList.remove('flipped'));
+            flipped = [];
+            locked = false;
+          }, 950);
+        }
+      }
+    }
+
+    function showWin() {
+      document.getElementById('grid').style.display = 'none';
+      const screen = document.getElementById('winScreen');
+      screen.classList.add('visible');
+      const msgs = [
+        `Lo encontraste todo en solo ${moves} intentos. Así como me encontraste a mí — <em>sin buscarlo demasiado.</em>`,
+        `${moves} intentos. Nada mal. Igual que nosotros — <em>a veces cuesta un poco, pero siempre vale la pena.</em>`,
+        `${moves} intentos para encontrar cada par. Yo solo necesité un momento para encontrarte a ti. <em>♡</em>`
+      ];
+      document.getElementById('winMsg').innerHTML = msgs[moves <= 12 ? 0 : moves <= 20 ? 1 : 2];
+    }
+
+    init();
+  </script>
+</body>
+</html>

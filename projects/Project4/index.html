@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un Mensaje Especial para Ti</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: 
+        linear-gradient(135deg, rgba(255, 182, 193, 0.35), rgba(255, 105, 180, 0.4)), 
+        url('https://i.imgur.com/HRwSmpd.jpeg') no-repeat top center/cover;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+      overflow: hidden;
+    }
+
+    h1 {
+      font-size: clamp(1.4rem, 5vw, 2.5rem);
+      color: #fff;
+      text-shadow: 2px 2px 6px rgba(0,0,0,0.6);
+      margin-bottom: clamp(16px, 3vh, 40px);
+      text-align: center;
+      padding: 0 1rem;
+    }
+
+    .contenedor {
+      perspective: 1500px;
+      z-index: 2;
+    }
+
+    .envoltura-sobre {
+      position: relative;
+      width: 320px;
+      height: 220px;
+      cursor: pointer;
+      filter: drop-shadow(0px 15px 20px rgba(0,0,0,0.25));
+      transition: z-index 0.5s ease;
+      z-index: 2;
+    }
+
+    .sobre {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      background-color: #ffdde1;
+      border-radius: 15px;
+      box-shadow: inset 0 0 25px rgba(0,0,0,0.1);
+      transition: opacity 0.6s ease-in-out;
+    }
+
+    .solapa {
+      position: absolute;
+      width: 100%;
+      height: 55%;
+      background-color: #fbe2e7;
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      border-radius: 15px 15px 0 0;
+      transform-origin: top;
+      transition: transform 0.7s ease;
+      z-index: 6;
+    }
+
+    .corazon {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 30px;
+      height: 30px;
+      background-color: #cf425c;
+      transform: translate(-50%, -70%) rotate(45deg);
+      z-index: 10;
+      transition: opacity 0.6s ease-in-out;
+    }
+    .corazon::before, .corazon::after {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      background-color: inherit;
+      border-radius: 50%;
+    }
+    .corazon::before { top: -15px; left: 0; }
+    .corazon::after { top: 0; left: -15px; }
+
+    .envoltura-sobre.abierto .sobre,
+    .envoltura-sobre.abierto .solapa,
+    .envoltura-sobre.abierto .corazon {
+      opacity: 0;
+    }
+
+    .carta {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 320px;
+      min-height: 220px;
+      transform: translate(-50%, -40%) scale(1);
+      opacity: 0;
+      background: #fff8f0;
+      border-radius: 15px;
+      padding: 25px;
+      padding-bottom: 120px;
+      box-sizing: border-box;
+      z-index: 1;
+      border: 3px solid #e67a7a;
+      box-shadow: 0 0 25px rgba(0,0,0,0.25), inset 0 0 15px rgba(230, 122, 122, 0.2);
+      background-image: repeating-linear-gradient(
+          to bottom,
+          transparent 0px,
+          transparent 28px,
+          rgba(255, 100, 100, 0.08) 29px
+      );
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    @media (max-width: 480px) {
+    .carta {
+        width: 95%;
+        padding: 15px 15px 120px 15px;
+        font-size: 0.95rem;
+        line-height: 1.4;
+        max-height: 90vh;
+    }
+    .envoltura-sobre {
+        width: 260px;
+        height: 180px;
+    }
+    body {
+        overflow-y: auto;
+    }
+    }
+
+    .carta::before, .carta::after {
+      content: "❤";
+      position: absolute;
+      font-size: 1.5rem;
+      color: #e63946;
+      opacity: 0.7;
+    }
+    .carta::before { top: 8px; left: 10px; }
+    .carta::after { bottom: 8px; right: 10px; }
+
+    .envoltura-sobre.abierto .carta {
+      animation: abrir-carta 1.7s forwards;
+    }
+    .envoltura-sobre.cerrando .carta {
+      animation: cerrar-carta 1.2s forwards;
+    }
+
+    @keyframes abrir-carta {
+      0% { transform: translate(-50%, -40%) scale(1); opacity: 0; z-index: 1; }
+      40% { transform: translate(-50%, -100%) scale(1.1); opacity: 1; z-index: 9999; }
+      100% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 1; z-index: 9999;
+        width: 90vw;
+        max-width: 700px;
+        min-height: 70vh;
+        max-height: 90vh;
+      }
+    }
+
+    @keyframes cerrar-carta {
+      0% {
+        transform: translate(-50%, -50%) scale(1.05);
+        opacity: 1; z-index: 9999;
+        width: 90vw; max-width: 700px; min-height: 70vh; max-height: 90vh;
+      }
+      60% { transform: translate(-50%, -100%) scale(1.1); opacity: 1; }
+      100% {
+        transform: translate(-50%, -40%) scale(1);
+        opacity: 0; z-index: 1;
+        width: 320px; min-height: 220px;
+      }
+    }
+
+    .contenido {
+      color: #333;
+      width: 100%;
+      height: 100%;
+      overflow: auto;
+      font-family: "Comic Sans MS", cursive, sans-serif;
+    }
+
+    .contenido .fecha {
+      display: block;
+      text-align: right;
+      font-size: 1rem;
+      color: #888;
+      margin-bottom: 20px;
+    }
+
+    .contenido .saludo {
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      color: #e63946;
+    }
+
+    .contenido .cuerpo {
+      font-size: 1.2rem;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .contenido .firma {
+      font-size: 1.4rem;
+      text-align: right;
+      color: #c91515;
+      font-weight: bold;
+      margin-top: 40px;
+    }
+
+    .heart {
+      position: fixed;
+      top: -10px;
+      font-size: 24px;
+      color: #ff4d6d;
+      animation: caer 5s linear infinite;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    @keyframes caer {
+      0% { transform: translateY(-10px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        background: 
+          linear-gradient(135deg, rgba(255, 182, 193, 0.35), rgba(255, 105, 180, 0.4)), 
+          url('https://i.imgur.com/0BHsPdx.jpeg') no-repeat center center/cover;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Un Mensaje Especial para Ti</h1>
+
+  <div class="contenedor">
+    <div class="envoltura-sobre">
+      <div class="sobre"></div>
+      <div class="solapa"></div>
+      <div class="corazon"></div>
+      <div class="carta">
+        <div class="contenido">
+          <span class="fecha">Una semana bastó para entender lo nuestro</span>
+          <p class="saludo">Mi pequeña Danielita,</p>
+          <p class="cuerpo">Primero que todo, espero que estés muy bien. Esa es siempre mi mayor prioridad: que te sientas tranquila, feliz y cómoda. Hoy quiero entregarte esta pequeña carta digital, y aclararte que no será la última. Quiero que cada palabra que escriba para ti se convierta en un recuerdo bonito que guardes siempre.</p>
+          <p class="cuerpo">Es la primera vez que uso la programación para dedicarle algo a alguien, y me hace feliz que seas tú la persona que lo recibe. Desde que te conocí, noté tu amabilidad, pareces santa, esa felicidad y sonrisa que siempre llevas en tu rostro. Nunca imaginé que íbamos a conectar tanto, hasta que apareció esa frase que lo cambió todo: <em>“Holaa, ese es el parque del Sanfra, no?”</em>. Desde ese instante, mi mundo empezó a cambiar.</p>
+          <p class="cuerpo">Quiero confesarte que te quiero mucho. Y para mí esa palabra no es cualquier cosa; rara vez la digo, ni siquiera con mi familia. Pero llegaste tú y derribaste murosss. Aunque han pasado pocos días desde que nos conocimos, siento que algo dentro de mí cambió gracias a ti. Mi intención contigo es clara: quiero demostrarte un cariño y un amor distintos a los que has recibido, hacerte sentir realmente amada por alguien más allá de tu familia. Y sobre todo, que sepas que esto no es un juego, ni un capricho pasajero, ok?</p>
+          <p class="cuerpo">Recuerdo que tenía esa “ley” en Instagram de no subir absolutamente a nadie, pero, llegaste tú y en menos de una semana rompiste esa regla que parecía inquebrantable. Eso dice mucho, no? Tú lograste lo que nadie había logrado, se nota que estudias Derecho.</p>
+          <p class="cuerpo">Eres la primera persona que logra ponerme nervioso, sacarme un rubor que ni yo mismo sabía que podía tener. Tanto así, que mi familia ya lo notó y me preguntan con quién hablo. Y la respuesta siempre es la misma, contigo. Danielita, quiero que seas la primera en muchas cosas en mi vida. Porque aunque nunca pensé en enamorarme, llegaste tú y cambiaste mi historia.</p>
+          <p class="cuerpo">Antes yo no buscaba a nadie, no escribía primero, no me interesaba abrirme con alguien, hasta que tú apareciste. Y ahora mis días favoritos son los viernes, porque sé que te veré. Cuando estoy contigo, todo se detiene, incluso olvido el celular, cosa que jamás pensé que haría. Eso solo lo logras tú. Y sí, ya caí, ya me rendí, en menos de un mes hiciste lo que parecía imposible.</p>
+          <p class="cuerpo">Espero que te guste esta carta. Sé que es corta, pero la próxima no lo será y quiero que la leas completa, ok? Nunca olvides que te quiero mucho, que te extraño, y que mientras esté yo (y tú me lo permitas) siempre te apoyaré en todo lo que necesites. No estarás sola. Eres una chica muuuuy hermosa y no me cansaré de decírtelo. Eres la indicada en mi vida para todo, y esto no es floro, es la verdad ya. ♥️</p>
+          <p class="firma">Con muuuucho amor 🐄,<br> tu Wof Wof (Ariancito)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="sound" src="https://dl.dropboxusercontent.com/scl/fi/u60xatneayffe7qub34of/morat-a-donde-vamos-video-oficial_NwbPubzl.mp3?rlkey=3oh3ispq5zweieodv6wmfxitu&st=i1fsfn59&dl=1" type="audio/mpeg" preload="auto"></audio>
+
+  <script>
+    function initializeLetter() {
+      const envoltura = document.querySelector(".envoltura-sobre");
+      const carta = document.querySelector(".carta");
+      const sonido = document.getElementById("sound");
+
+      let isAnimating = false;
+      let cartaAbierta = false;
+      let heartsInterval;
+
+      function crearCorazon() {
+        const heart = document.createElement("div");
+        heart.classList.add("heart");
+        heart.innerText = "❤";
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.fontSize = Math.random() * 20 + 15 + "px";
+        heart.style.animationDuration = (Math.random() * 3 + 3) + "s";
+        const colores = ["#ff4d6d", "#ff809f", "#ff99b9", "#e63946"];
+        heart.style.color = colores[Math.floor(Math.random() * colores.length)];
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 6000);
+      }
+
+      function gestionarAnimacion(accion) {
+        if (isAnimating) return;
+        isAnimating = true;
+
+        if (accion === 'abrir') {
+          envoltura.classList.add('abierto');
+          sonido.play().catch(() => {});
+          carta.addEventListener('animationend', () => {
+            isAnimating = false;
+            cartaAbierta = true;
+            heartsInterval = setInterval(crearCorazon, 400);
+          }, { once: true });
+        } else if (accion === 'cerrar') {
+          envoltura.classList.add('cerrando');
+          if (sonido) {
+            sonido.pause();
+            sonido.currentTime = 0;
+          }
+          clearInterval(heartsInterval);
+          carta.addEventListener('animationend', () => {
+            envoltura.classList.remove('abierto', 'cerrando');
+            isAnimating = false;
+            cartaAbierta = false;
+          }, { once: true });
+        }
+      }
+
+      document.addEventListener('click', (e) => {
+        if (isAnimating) return;
+        const clickEnSobre = e.target.closest('.envoltura-sobre');
+        const clickEnCarta = e.target.closest('.carta');
+
+        if (!cartaAbierta) {
+          if (clickEnSobre && !clickEnSobre.classList.contains('abierto')) {
+            gestionarAnimacion('abrir');
+          }
+        } else {
+          if (!clickEnCarta) {
+            gestionarAnimacion('cerrar');
+          }
+        }
+      });
+    }
+
+    window.onload = initializeLetter;
+  </script>
+</body>
+</html>

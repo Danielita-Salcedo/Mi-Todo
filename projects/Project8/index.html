@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Un Frasco de Razones</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f0d18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      padding: 2rem 1rem;
+      color: #e8e0f0;
+    }
+
+    h1 {
+      font-size: clamp(1.3rem, 5vw, 2rem);
+      text-align: center;
+      color: #e8a0bf;
+      font-style: italic;
+      margin-bottom: 0.4rem;
+    }
+    .subtitle {
+      text-align: center;
+      color: #666;
+      font-size: 0.85rem;
+      margin-bottom: 2.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    /* Jar */
+    .jar-wrapper {
+      position: relative;
+      width: 120px;
+      height: 150px;
+      margin: 0 auto 2rem;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .jar-wrapper:hover { transform: scale(1.05); }
+    .jar-lid {
+      position: absolute;
+      top: 0; left: 10px; right: 10px;
+      height: 18px;
+      background: linear-gradient(to bottom, #2a2040, #1e1830);
+      border: 1px solid rgba(232,160,191,0.25);
+      border-radius: 6px 6px 0 0;
+    }
+    .jar-body {
+      position: absolute;
+      top: 16px; left: 0; right: 0; bottom: 0;
+      background: linear-gradient(160deg, rgba(232,160,191,0.08) 0%, rgba(201,168,224,0.05) 100%);
+      border: 1px solid rgba(232,160,191,0.22);
+      border-radius: 8px 8px 20px 20px;
+      overflow: hidden;
+    }
+    .jar-shine {
+      position: absolute;
+      top: 8px; left: 10px;
+      width: 6px; height: 50px;
+      background: rgba(255,255,255,0.06);
+      border-radius: 3px;
+    }
+    .jar-notes {
+      position: absolute;
+      bottom: 10px; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 4px;
+    }
+    .jar-note-dot {
+      width: 8px; height: 10px;
+      border-radius: 2px;
+      opacity: 0.5;
+    }
+    .jar-note-dot:nth-child(1) { background: #e8a0bf; height: 14px; }
+    .jar-note-dot:nth-child(2) { background: #c9a8e0; }
+    .jar-note-dot:nth-child(3) { background: #e8a0bf; height: 12px; }
+    .jar-note-dot:nth-child(4) { background: #c9a8e0; height: 8px; }
+
+    /* Note card */
+    .note-area {
+      max-width: 420px;
+      width: 100%;
+      margin: 0 auto;
+      min-height: 160px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.2rem;
+    }
+    .note-card {
+      background: linear-gradient(145deg, #1e1a2e, #18142a);
+      border: 1px solid rgba(232,160,191,0.2);
+      border-radius: 14px;
+      padding: 2rem 2.2rem;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 16px 50px rgba(0,0,0,0.5);
+      opacity: 0;
+      transform: translateY(12px) scale(0.97);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+    }
+    .note-card.visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .note-counter {
+      font-size: 0.68rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #e8a0bf;
+      margin-bottom: 0.8rem;
+      font-family: Arial, sans-serif;
+    }
+    .note-symbol {
+      font-size: 1.8rem;
+      color: rgba(232,160,191,0.5);
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+    .note-text {
+      font-size: clamp(1rem, 3vw, 1.15rem);
+      line-height: 1.7;
+      color: #e0d8f0;
+      font-style: italic;
+    }
+
+    .btn-draw {
+      padding: 0.75rem 2rem;
+      background: transparent;
+      border: 1px solid rgba(232,160,191,0.35);
+      border-radius: 50px;
+      color: #e8a0bf;
+      font-size: 0.85rem;
+      cursor: pointer;
+      font-family: inherit;
+      letter-spacing: 0.1em;
+      transition: background 0.25s, border-color 0.25s;
+    }
+    .btn-draw:hover {
+      background: rgba(232,160,191,0.08);
+      border-color: rgba(232,160,191,0.5);
+    }
+  </style>
+</head>
+<body>
+  <h1>Un frasco de razones</h1>
+  <p class="subtitle">Cada nota es una razón por la que te quiero ♡</p>
+
+  <div class="jar-wrapper" onclick="drawNote()" title="Sacar una nota">
+    <div class="jar-lid"></div>
+    <div class="jar-body">
+      <div class="jar-shine"></div>
+      <div class="jar-notes">
+        <div class="jar-note-dot"></div>
+        <div class="jar-note-dot"></div>
+        <div class="jar-note-dot"></div>
+        <div class="jar-note-dot"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="note-area">
+    <div class="note-card" id="noteCard">
+      <div class="note-counter" id="noteCounter"></div>
+      <span class="note-symbol" id="noteSymbol"></span>
+      <p class="note-text" id="noteText"></p>
+    </div>
+    <button class="btn-draw" onclick="drawNote()" id="drawBtn">Sacar una nota ♡</button>
+  </div>
+
+  <script>
+    const reasons = [
+      { symbol: '♡', text: 'Por tu sonrisa. Esa que aparece de la nada y me deja sin palabras cada vez.' },
+      { symbol: '✦', text: 'Por tus ojos. Dicen más de lo que crees, y lo que dicen me encanta.' },
+      { symbol: '◇', text: 'Por cómo te ríes cuando algo te parece muy gracioso. Esa risa no la cambio por nada.' },
+      { symbol: '✿', text: 'Por la manera en que ves el mundo. Con una sensibilidad que pocas personas tienen.' },
+      { symbol: '♡', text: 'Por haberme dicho "Holaa, ese es el parque del Sanfra, no?" — sin saber que con eso lo cambiaste todo.' },
+      { symbol: '✦', text: 'Por hacer que los viernes sean mi día favorito de la semana.' },
+      { symbol: '◇', text: 'Por derribar muros que yo creía inquebrantables, sin siquiera esforzarte.' },
+      { symbol: '✿', text: 'Por las conversaciones que se vuelven infinitas sin que ninguno se dé cuenta.' },
+      { symbol: '♡', text: 'Por ponerte nerviosa conmigo. Saber que yo también te afecto es algo que guardo muy dentro.' },
+      { symbol: '✦', text: 'Por estudiar Derecho y defender hasta las causas más pequeñas con esa convicción que te caracteriza.' },
+      { symbol: '◇', text: 'Por ser tan amable con todos. Esa bondad tuya es una de las cosas más bonitas que he conocido.' },
+      { symbol: '✿', text: 'Por cada vez que me miras y finges que no me estás mirando.' },
+      { symbol: '♡', text: 'Por ser la primera persona que logra ponerme nervioso de verdad.' },
+      { symbol: '✦', text: 'Por existir exactamente como eres, sin pretender ser otra cosa.' },
+      { symbol: '◇', text: 'Por dejarme quererte — porque eso, para mí, es el regalo más grande.' },
+    ];
+
+    let shown = [];
+    let lastIndex = -1;
+
+    function drawNote() {
+      if (shown.length === reasons.length) shown = [];
+
+      let available = reasons.map((_, i) => i).filter(i => !shown.includes(i) && i !== lastIndex);
+      if (available.length === 0) available = reasons.map((_, i) => i).filter(i => i !== lastIndex);
+
+      const idx = available[Math.floor(Math.random() * available.length)];
+      shown.push(idx);
+      lastIndex = idx;
+
+      const r = reasons[idx];
+      const card = document.getElementById('noteCard');
+      card.classList.remove('visible');
+
+      setTimeout(() => {
+        document.getElementById('noteCounter').textContent = `Razón ${shown.length} de ${reasons.length}`;
+        document.getElementById('noteSymbol').textContent = r.symbol;
+        document.getElementById('noteText').textContent = r.text;
+        document.getElementById('drawBtn').textContent = shown.length >= reasons.length ? 'Volver a empezar ↺' : 'Otra nota ♡';
+        card.classList.add('visible');
+      }, 280);
+    }
+
+    drawNote();
+  </script>
+</body>
+</html>

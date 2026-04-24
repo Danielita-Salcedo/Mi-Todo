@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nosotros — Para Ti</title>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5EWY0TMFH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-K5EWY0TMFH');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script>
+(function(){
+  var K="parati_analytics";
+  var p=window.location.pathname.split("/").pop()||"index.html";
+  if(!p.endsWith(".html"))p="index.html";
+  var m=/Mobile|Android|iPhone/i.test(navigator.userAgent);
+  try{
+    var d=JSON.parse(localStorage.getItem(K))||{visits:[]};
+    d.visits.push({ts:new Date().toISOString(),page:p,device:m?"Móvil":"Escritorio"});
+    if(d.visits.length>500)d.visits=d.visits.slice(-500);
+    localStorage.setItem(K,JSON.stringify(d));
+  }catch(e){}
+})();
+  </script>
+  <style>
+    /* ---- PAGE HERO ---- */
+    .page-hero {
+      padding: 12rem 0 6rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .page-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 50% 60% at 80% 30%, rgba(232,160,191,0.07) 0%, transparent 60%),
+        var(--bg-primary);
+    }
+
+    /* ---- TIMELINE ---- */
+    .timeline-section {
+      padding: 5rem 0 8rem;
+      position: relative;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 50%;
+      top: 0; bottom: 0;
+      width: 1px;
+      background: linear-gradient(to bottom, transparent, var(--border) 10%, var(--border) 90%, transparent);
+      transform: translateX(-50%);
+    }
+
+    .timeline-item {
+      display: grid;
+      grid-template-columns: 1fr 60px 1fr;
+      gap: 0;
+      margin-bottom: 4rem;
+      align-items: start;
+    }
+
+    .timeline-content-left {
+      text-align: right;
+      padding-right: 2.5rem;
+    }
+
+    .timeline-content-right {
+      text-align: left;
+      padding-left: 2.5rem;
+    }
+
+    .timeline-content-empty { /* placeholder */ }
+
+    .timeline-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .timeline-node {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg-primary);
+      border: 2px solid var(--accent-rose);
+      position: relative;
+      z-index: 2;
+      transition: all var(--transition);
+      box-shadow: 0 0 0 0 var(--accent-glow);
+    }
+
+    .timeline-item:hover .timeline-node {
+      box-shadow: 0 0 0 8px var(--accent-glow);
+      background: var(--accent-rose);
+    }
+
+    .timeline-card {
+      padding: 1.8rem 2rem;
+    }
+
+    .timeline-date {
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+      margin-bottom: 0.7rem;
+    }
+
+    .timeline-title {
+      font-family: var(--font-display);
+      font-size: 1.4rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin: 0;
+    }
+
+    .timeline-emoji {
+      font-size: 1.5rem;
+      margin-bottom: 0.8rem;
+      display: block;
+    }
+
+    /* Alternating layout */
+    .timeline-item:nth-child(odd) .timeline-content-left { grid-column: 1; }
+    .timeline-item:nth-child(odd) .timeline-center { grid-column: 2; }
+    .timeline-item:nth-child(odd) .timeline-right-empty { grid-column: 3; }
+
+    .timeline-item:nth-child(even) .timeline-left-empty { grid-column: 1; }
+    .timeline-item:nth-child(even) .timeline-center { grid-column: 2; }
+    .timeline-item:nth-child(even) .timeline-content-right { grid-column: 3; }
+
+    /* Mobile timeline */
+    @media (max-width: 767px) {
+      .timeline-line { left: 20px; }
+      .timeline-item { grid-template-columns: 40px 1fr; }
+      .timeline-content-left,
+      .timeline-content-right,
+      .timeline-right-empty,
+      .timeline-left-empty { display: none !important; }
+      .timeline-mobile-content { display: block !important; padding-left: 1.5rem; grid-column: 2; }
+      .timeline-center { grid-column: 1 !important; }
+    }
+
+    .timeline-mobile-content { display: none; }
+
+    /* ---- STATS ---- */
+    .stats-section {
+      padding: 5rem 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    .stat-number {
+      font-family: var(--font-display);
+      font-size: 3.5rem;
+      color: var(--accent-rose);
+      line-height: 1;
+      font-style: italic;
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-top: 0.5rem;
+    }
+
+    /* ---- WHY SECTION ---- */
+    .why-section {
+      padding: 7rem 0;
+    }
+
+    .reason-card {
+      padding: 2.5rem;
+      height: 100%;
+    }
+
+    .reason-number {
+      font-family: var(--font-display);
+      font-size: 4rem;
+      color: var(--border-hover);
+      line-height: 1;
+      margin-bottom: 0.8rem;
+      font-style: italic;
+    }
+
+    .reason-title {
+      font-family: var(--font-display);
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      margin-bottom: 0.6rem;
+    }
+
+    .reason-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Hero deco card */
+    .hero-deco-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(232,160,191,0.18);
+      border-radius: 16px;
+      padding: 2.2rem 2.5rem;
+      text-align: center;
+      max-width: 270px;
+      margin: 0 auto;
+      animation: floatHeroCard 5s ease-in-out infinite;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.45), 0 0 50px rgba(232,160,191,0.05);
+    }
+    .hero-deco-heart {
+      font-size: 3rem;
+      color: var(--accent-rose);
+      text-shadow: 0 0 30px rgba(232,160,191,0.6);
+      display: block;
+      margin-bottom: 1rem;
+      line-height: 1;
+    }
+    .hero-deco-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 1.2rem;
+    }
+    .hero-deco-quote {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-style: italic;
+      color: var(--text-secondary);
+      line-height: 1.65;
+      margin: 0;
+    }
+    @keyframes floatHeroCard {
+      0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+      50% { transform: translateY(-14px) rotate(1.5deg); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="site-nav navbar navbar-expand-lg">
+  <div class="container">
+    <a class="nav-brand navbar-brand" href="index.html">Para <em>Ti</em></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+      <ul class="navbar-nav gap-1">
+        <li class="nav-item"><a class="nav-link-item nav-link" href="index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="about.html">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="gallery.html">Galería</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="message.html">Carta</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="projects.html">Proyectos</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-bg"></div>
+  <div class="particles-bg"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="row">
+      <div class="col-lg-7">
+        <div class="section-label fade-up">Nuestra historia</div>
+        <h1 class="section-title fade-up" data-delay="100">
+          Todo empezó<br><em>en un momento</em>
+        </h1>
+        <p class="fade-up" style="font-size:1.1rem; max-width: 480px;" data-delay="200">
+          Aquí está la cronología de los capítulos que hemos escrito juntos —
+          cada uno más hermoso que el anterior.
+        </p>
+      </div>
+      <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center fade-in" data-delay="350">
+        <div class="hero-deco-card">
+          <div class="hero-deco-label">Nuestra historia</div>
+          <span class="hero-deco-heart">♡</span>
+          <p class="hero-deco-quote">"Eras tú.<br>Siempre ibas<br>a ser tú."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<section class="stats-section">
+  <div class="container">
+    <div class="row">
+      <div class="col-6 col-md-3">
+        <div class="stat-item fade-up">
+          <div class="stat-number"><span data-count="240">0</span>+</div>
+          <div class="stat-label">Días juntos</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item fade-up" data-delay="100">
+          <div class="stat-number"><span data-count="∞">∞</span></div>
+          <div class="stat-label" style="margin-top:1rem;">Razones para amarte</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item fade-up" data-delay="200">
+          <div class="stat-number"><span data-count="12">0</span></div>
+          <div class="stat-label">Momentos únicos</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="stat-item fade-up" data-delay="300">
+          <div class="stat-number">1</div>
+          <div class="stat-label">Persona especial</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section class="timeline-section">
+  <div class="container position-relative">
+    <div class="timeline-line d-none d-md-block"></div>
+
+    <div class="row mb-5 fade-up">
+      <div class="col-12 text-center">
+        <div class="section-label justify-content-center">Cronología</div>
+        <h2 class="section-title">Los <em>capítulos</em> de nosotros</h2>
+      </div>
+    </div>
+
+    <!-- Timeline Item 1 -->
+    <div class="timeline-item fade-up">
+      <div class="timeline-content-left">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">🫶</span>
+          <div class="timeline-date">El primer día</div>
+          <div class="timeline-title">El clic</div>
+          <p class="timeline-desc">Estaba muy nervioso, y creo que tú también. Yo hablaba y tú mirabas a otro lado — pero en ese momento algo hizo clic entre los dos, y desde entonces ya no pude sacarte de la cabeza.</p>
+        </div>
+      </div>
+      <div class="timeline-center">
+        <div class="timeline-node"></div>
+      </div>
+      <div class="timeline-right-empty"></div>
+
+      <!-- Mobile version -->
+      <div class="timeline-mobile-content">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">🫶</span>
+          <div class="timeline-date">El primer día</div>
+          <div class="timeline-title">El clic</div>
+          <p class="timeline-desc">Nervioso, tú mirando a otro lado — pero algo hizo clic y desde entonces no pude sacarte de la cabeza.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline Item 2 -->
+    <div class="timeline-item fade-up" data-delay="100">
+      <div class="timeline-left-empty"></div>
+      <div class="timeline-center">
+        <div class="timeline-node"></div>
+      </div>
+      <div class="timeline-content-right">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">💬</span>
+          <div class="timeline-date">Las primeras semanas</div>
+          <div class="timeline-title">Conversaciones infinitas</div>
+          <p class="timeline-desc">Horas hablando sin darnos cuenta del tiempo. De todo y de nada, de sueños, de tonterías, de cosas que nunca le había contado a nadie. Ahí fue cuando supe que eras distinta a cualquiera — porque contigo hablar se sentía como respirar.</p>
+        </div>
+      </div>
+
+      <div class="timeline-mobile-content">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">💬</span>
+          <div class="timeline-date">Las primeras semanas</div>
+          <div class="timeline-title">Conversaciones infinitas</div>
+          <p class="timeline-desc">Horas hablando de todo y de nada, sin darnos cuenta del tiempo. Contigo hablar se sentía como respirar.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline Item 3 -->
+    <div class="timeline-item fade-up" data-delay="150">
+      <div class="timeline-content-left">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">📱</span>
+          <div class="timeline-date">Entre nosotros</div>
+          <div class="timeline-title">Fotos y coqueteos</div>
+          <p class="timeline-desc">Subíamos fotos juntos a Instagram. Nos fastidiábamos, discutíamos cuál quedaba mejor — pero los dos sabíamos que era solo una excusa para estar cerca y coquetear sin tener que decirlo.</p>
+        </div>
+      </div>
+      <div class="timeline-center">
+        <div class="timeline-node"></div>
+      </div>
+      <div class="timeline-right-empty"></div>
+
+      <div class="timeline-mobile-content">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">📱</span>
+          <div class="timeline-date">Entre nosotros</div>
+          <div class="timeline-title">Fotos y coqueteos</div>
+          <p class="timeline-desc">Fotos en Instagram, fastidios y coqueteos que los dos fingíamos no notar.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline Item 4 -->
+    <div class="timeline-item fade-up" data-delay="200">
+      <div class="timeline-left-empty"></div>
+      <div class="timeline-center">
+        <div class="timeline-node"></div>
+      </div>
+      <div class="timeline-content-right">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">💕</span>
+          <div class="timeline-date">El momento</div>
+          <div class="timeline-title">Por fin te lo confesé</div>
+          <p class="timeline-desc">Reuní el valor y te dije que me gustabas. Fue la cosa más difícil y más bonita que he hecho — y tu respuesta se quedó grabada en mí para siempre.</p>
+        </div>
+      </div>
+
+      <div class="timeline-mobile-content">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">💕</span>
+          <div class="timeline-date">El momento</div>
+          <div class="timeline-title">Por fin te lo confesé</div>
+          <p class="timeline-desc">Reuní el valor, te dije que me gustabas, y tu respuesta se quedó conmigo para siempre.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Timeline Item 5 -->
+    <div class="timeline-item fade-up" data-delay="250">
+      <div class="timeline-content-left">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">🌱</span>
+          <div class="timeline-date">Ahora</div>
+          <div class="timeline-title">Construyendo juntos</div>
+          <p class="timeline-desc">Cada día que pasa me doy cuenta de lo afortunado que soy de tenerte a mi lado. No sé qué nos depara el futuro, pero sí sé que quiero seguir escribiendo cada capítulo contigo — porque los mejores momentos de mi vida tienen tu nombre.</p>
+        </div>
+      </div>
+      <div class="timeline-center">
+        <div class="timeline-node" style="border-color: var(--accent-lilac); box-shadow: 0 0 12px rgba(201,168,224,0.3)"></div>
+      </div>
+      <div class="timeline-right-empty"></div>
+
+      <div class="timeline-mobile-content">
+        <div class="glass-card timeline-card">
+          <span class="timeline-emoji">🌱</span>
+          <div class="timeline-date">Ahora</div>
+          <div class="timeline-title">Construyendo juntos</div>
+          <p class="timeline-desc">No sé qué nos depara el futuro, pero quiero seguir escribiendo cada capítulo contigo — los mejores momentos de mi vida tienen tu nombre.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- WHY I LOVE YOU -->
+<section class="why-section">
+  <div class="container">
+    <div class="row mb-5 fade-up text-center">
+      <div class="section-label justify-content-center">Razones</div>
+      <h2 class="section-title">Por qué <em>te amo</em></h2>
+    </div>
+    <div class="row g-3" data-stagger>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">01</div>
+          <div class="reason-title">Tu sonrisa y tus ojos</div>
+          <p class="reason-desc">Tu sonrisa ilumina cualquier momento, y tus ojos dicen más de lo que crees. Son lo primero que noté de ti y lo que no puedo dejar de recordar.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">02</div>
+          <div class="reason-title">Tu inteligencia</div>
+          <p class="reason-desc">La manera en que piensas, analizas, sientes. Tu mente es tan hermosa como tú.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">03</div>
+          <div class="reason-title">Tu corazón</div>
+          <p class="reason-desc">La forma en que tratas a los demás, tu empatía, tu bondad genuina.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">04</div>
+          <div class="reason-title">Tu presencia</div>
+          <p class="reason-desc">Cuando estás cerca, todo parece estar en su lugar. Tienes esa energía.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">05</div>
+          <div class="reason-title">Tu honestidad</div>
+          <p class="reason-desc">Nunca tienes miedo de ser tú misma. Eso es algo que admiro profundamente.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4 fade-up">
+        <div class="glass-card reason-card">
+          <div class="reason-number">∞</div>
+          <div class="reason-title">Y mil razones más</div>
+          <p class="reason-desc">Que descubro cada día que paso contigo.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">Para Ti</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; font-style:italic;">
+      "hecho con paciencia, amor y líneas de código"
+    </p>
+    <nav class="footer-nav">
+      <a href="about.html">Nosotros</a>
+      <a href="gallery.html">Galería</a>
+      <a href="message.html">Carta</a>
+      <a href="projects.html">Proyectos</a>
+    </nav>
+    <div class="footer-bottom">
+      Hecho con <span class="footer-heart">♡</span> solo para ti
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+  // Stat counter for infinity symbol
+  document.querySelectorAll('[data-count="∞"]').forEach(el => {
+    el.textContent = '∞';
+  });
+</script>
+</body>
+</html>

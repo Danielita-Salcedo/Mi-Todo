@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Una Carta Para Ti — Para Ti</title>
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-K5EWY0TMFH"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-K5EWY0TMFH');
+  </script>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="assets/css/main.css">
+  <script>
+(function(){
+  var K="parati_analytics";
+  var p=window.location.pathname.split("/").pop()||"index.html";
+  if(!p.endsWith(".html"))p="index.html";
+  var m=/Mobile|Android|iPhone/i.test(navigator.userAgent);
+  try{
+    var d=JSON.parse(localStorage.getItem(K))||{visits:[]};
+    d.visits.push({ts:new Date().toISOString(),page:p,device:m?"Móvil":"Escritorio"});
+    if(d.visits.length>500)d.visits=d.visits.slice(-500);
+    localStorage.setItem(K,JSON.stringify(d));
+  }catch(e){}
+})();
+  </script>
+  <style>
+    /* ---- LETTER HERO ---- */
+    .letter-hero {
+      padding: 11rem 0 4rem;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-hero-bg {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 50% 30%, rgba(201,168,224,0.07) 0%, transparent 65%),
+        var(--bg-primary);
+    }
+
+    /* ---- ENVELOPE INTRO ---- */
+    .envelope-wrapper {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 4rem;
+    }
+
+    .envelope {
+      width: 290px;
+      height: 200px;
+      background: linear-gradient(160deg, #1c1829 0%, #15111e 100%);
+      border: 1px solid rgba(232,160,191,0.18);
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+      animation: floatEnvelope 4s ease-in-out infinite;
+      box-shadow:
+        0 25px 60px rgba(0,0,0,0.55),
+        0 0 40px rgba(232,160,191,0.04),
+        inset 0 1px 0 rgba(255,255,255,0.03);
+      transition: box-shadow 0.5s ease, filter 0.5s ease;
+    }
+
+    .envelope:hover {
+      box-shadow:
+        0 30px 70px rgba(0,0,0,0.6),
+        0 0 60px rgba(232,160,191,0.12),
+        inset 0 1px 0 rgba(255,255,255,0.03);
+      filter: brightness(1.07);
+    }
+
+    @keyframes floatEnvelope {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Left diagonal fold */
+    .envelope::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.22);
+      clip-path: polygon(0 0, 46% 52%, 0 100%);
+      border-radius: 8px 0 0 8px;
+      z-index: 1;
+    }
+
+    /* Right diagonal fold */
+    .envelope::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: rgba(255,255,255,0.02);
+      clip-path: polygon(100% 0, 54% 52%, 100% 100%);
+      border-radius: 0 8px 8px 0;
+      z-index: 1;
+    }
+
+    /* Bottom triangle fold */
+    .envelope-bottom {
+      position: absolute;
+      inset: 0;
+      background: rgba(232,160,191,0.05);
+      clip-path: polygon(0 100%, 50% 50%, 100% 100%);
+      border-radius: 0 0 8px 8px;
+      z-index: 2;
+    }
+
+    /* Top flap */
+    .envelope-flap {
+      position: absolute;
+      top: -1px; left: -1px; right: -1px;
+      height: 100%;
+      background: linear-gradient(175deg, #221e30 0%, #1b1727 70%);
+      clip-path: polygon(0 0, 100% 0, 50% 56%);
+      transform-origin: top center;
+      transition: transform 0.78s cubic-bezier(0.4, 0, 0.2, 1);
+      z-index: 3;
+      border-radius: 8px 8px 0 0;
+    }
+
+    .envelope.open .envelope-flap {
+      transform: perspective(1200px) rotateX(180deg);
+    }
+
+    /* Heart seal */
+    .envelope-heart {
+      position: absolute;
+      top: 52%; left: 50%;
+      transform: translate(-50%, -50%);
+      color: var(--accent-rose);
+      font-size: 2rem;
+      z-index: 4;
+      line-height: 1;
+      transition: text-shadow 0.5s ease, transform 0.5s ease;
+      text-shadow: 0 0 20px rgba(232,160,191,0.7), 0 0 40px rgba(232,160,191,0.3);
+    }
+
+    .envelope.open .envelope-heart {
+      text-shadow: 0 0 30px rgba(232,160,191,1), 0 0 70px rgba(232,160,191,0.5);
+      transform: translate(-50%, -50%) scale(1.15);
+    }
+
+    /* ---- LETTER CONTAINER ---- */
+    .letter-section {
+      padding: 2rem 0 8rem;
+    }
+
+    .letter-paper {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 4rem;
+      max-width: 680px;
+      margin: 0 auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .letter-paper::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(to right, transparent, var(--accent-rose), transparent);
+    }
+
+    .letter-paper::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(rgba(232,160,191,0.015) 1px, transparent 1px);
+      background-size: 100% 2.2em;
+      pointer-events: none;
+      opacity: 0.4;
+    }
+
+    .letter-date {
+      font-family: var(--font-display);
+      font-style: italic;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+    }
+
+    .letter-salutation {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      color: var(--accent-rose);
+      font-style: italic;
+      margin-bottom: 2rem;
+    }
+
+    .letter-body {
+      font-family: var(--font-display);
+      font-size: 1.08rem;
+      color: var(--text-secondary);
+      font-weight: 300;
+      line-height: 2;
+      margin-bottom: 2.5rem;
+      position: relative;
+      z-index: 1;
+    }
+
+    .letter-body p { margin-bottom: 1.5rem; }
+
+    .letter-body em { color: var(--accent-rose); font-style: italic; }
+
+    .letter-signature {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--text-primary);
+      text-align: right;
+      margin-top: 2rem;
+    }
+
+    .letter-signature span {
+      display: block;
+      font-size: 0.8rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-style: normal;
+      font-family: var(--font-body);
+      margin-bottom: 0.3rem;
+    }
+
+    /* ---- TYPEWRITER ---- */
+    .typewriter-text {
+      border-right: 2px solid var(--accent-rose);
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+
+    .typewriter-text.done {
+      border-right: none;
+    }
+
+    /* ---- PETALS DECORATION ---- */
+    .petal {
+      position: fixed;
+      font-size: 1rem;
+      pointer-events: none;
+      z-index: 9997;
+      animation: petalFall linear forwards;
+      opacity: 0;
+    }
+
+    @keyframes petalFall {
+      0% { opacity: 0; transform: translateY(-50px) rotate(0deg); }
+      10% { opacity: 0.8; }
+      90% { opacity: 0.4; }
+      100% { opacity: 0; transform: translateY(110vh) rotate(360deg); }
+    }
+
+    /* ---- POSTSCRIPT ---- */
+    .ps-card {
+      background: rgba(232,160,191,0.04);
+      border: 1px solid rgba(232,160,191,0.15);
+      border-radius: var(--radius-sm);
+      padding: 1.5rem 2rem;
+      margin-top: 2rem;
+    }
+
+    .ps-label {
+      font-size: 0.78rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent-rose);
+      margin-bottom: 0.5rem;
+    }
+
+    .ps-text {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      color: var(--text-secondary);
+      font-style: italic;
+      margin: 0;
+    }
+
+    /* ---- TRIGGER BTN ---- */
+    .read-btn-wrapper {
+      text-align: center;
+      margin: 3rem 0;
+    }
+
+    /* ---- AMBIENT ---- */
+    .ambient-rose {
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(232,160,191,0.05) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      right: -100px;
+      top: 50px;
+    }
+
+    .ambient-lilac {
+      position: absolute;
+      width: 300px;
+      height: 300px;
+      background: radial-gradient(circle, rgba(201,168,224,0.04) 0%, transparent 70%);
+      border-radius: 50%;
+      pointer-events: none;
+      left: -80px;
+      bottom: 100px;
+    }
+
+    @media (max-width: 768px) {
+      .letter-paper { padding: 2rem 1.5rem; }
+      .letter-body { font-size: 0.97rem; }
+    }
+
+    /* Smooth reveal */
+    #letterSection {
+      opacity: 0;
+      transition: opacity 0.9s ease;
+    }
+    #letterSection.visible {
+      opacity: 1;
+    }
+    #letterBody p {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      margin-bottom: 1.5rem;
+    }
+    #letterBody p.appearing {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .fade-reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .fade-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav class="site-nav navbar navbar-expand-lg">
+  <div class="container">
+    <a class="nav-brand navbar-brand" href="index.html">Para <em>Ti</em></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="mainNav">
+      <ul class="navbar-nav gap-1">
+        <li class="nav-item"><a class="nav-link-item nav-link" href="index.html">Inicio</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="about.html">Nosotros</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="gallery.html">Galería</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="message.html">Carta</a></li>
+        <li class="nav-item"><a class="nav-link-item nav-link" href="projects.html">Proyectos</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="letter-hero">
+  <div class="letter-hero-bg"></div>
+  <div class="particles-bg"></div>
+  <div class="container position-relative" style="z-index:2;">
+    <div class="envelope-wrapper fade-in" id="envelopeWrapper">
+      <div class="envelope" id="envelope" onclick="startTypewriter()">
+        <div class="envelope-bottom"></div>
+        <div class="envelope-flap"></div>
+        <div class="envelope-heart">♡</div>
+      </div>
+    </div>
+    <div class="section-label justify-content-center fade-up">Solo para tus ojos</div>
+    <h1 class="section-title fade-up" data-delay="100">
+      Una carta<br><em>para ti</em>
+    </h1>
+    <p class="fade-up" style="max-width:450px; margin:0 auto;" data-delay="200">
+      Presiona el sobre o el botón para abrir la carta.
+    </p>
+    <div class="read-btn-wrapper fade-up" data-delay="300">
+      <button class="btn-romantic" onclick="startTypewriter()">Abrir carta ♡</button>
+    </div>
+  </div>
+</section>
+
+<!-- LETTER -->
+<section class="letter-section" id="letterSection" style="display:none;">
+  <div class="container position-relative">
+    <div class="ambient-rose"></div>
+    <div class="ambient-lilac"></div>
+
+    <div class="letter-paper fade-up" id="letterPaper">
+
+      <div class="letter-date" id="letterDate">
+        <!-- Date inserted by JS -->
+      </div>
+
+      <div class="letter-salutation">Mi amor,</div>
+
+      <div class="letter-body" id="letterBody"></div>
+
+      <div class="ornament-divider fade-reveal" id="letterDivider" style="margin:1.5rem 0;">✦</div>
+
+      <div class="letter-signature fade-reveal" id="letterSignature">
+        <span>con todo mi amor</span>
+        Tu wofcito ♡
+      </div>
+
+      <div class="ps-card fade-reveal" id="psCard1">
+        <div class="ps-label">P.D.</div>
+        <p class="ps-text">
+          Sí, programé esto solo para ti. Porque tú te mereces un universo entero.
+        </p>
+      </div>
+
+      <div class="ps-card fade-reveal" id="psCard2" style="margin-top:1rem; border-color:rgba(201,168,224,0.2); background:rgba(201,168,224,0.03);">
+        <div class="ps-label" style="color:var(--accent-lilac);">Un versículo para ti</div>
+        <p class="ps-text" style="color:var(--text-secondary);">
+          "El amor todo lo sufre, todo lo cree, todo lo espera, todo lo soporta."
+        </p>
+        <p style="font-size:0.75rem; color:var(--text-muted); margin:0.4rem 0 0; font-family:var(--font-body); letter-spacing:0.08em;">
+          — 1 Corintios 13:7
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-brand">Para Ti</div>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:1.5rem; font-style:italic;">
+      "hecho con paciencia, amor y líneas de código"
+    </p>
+    <nav class="footer-nav">
+      <a href="about.html">Nosotros</a>
+      <a href="gallery.html">Galería</a>
+      <a href="message.html">Carta</a>
+      <a href="projects.html">Proyectos</a>
+    </nav>
+    <div class="footer-bottom">
+      Hecho con <span class="footer-heart">♡</span> solo para ti
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="assets/js/main.js"></script>
+<script>
+  // Date
+  const d = new Date();
+  const months = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('letterDate').textContent =
+    `${d.getDate()} de ${months[d.getMonth()]} de ${d.getFullYear()}`;
+
+  const PARAGRAPHS = [
+    "Hay personas que llegan a tu vida y la transforman para siempre. Tú eres una de esas personas para mí — la más especial de todas.",
+    "Desde el primer momento en que te vi, algo cambió en mí. No supe explicarlo entonces — pero ahora lo entiendo. Eras tú. Siempre ibas a ser tú.",
+    "Te amo por tu manera de ver el mundo, por cómo te ríes cuando no puedes parar, por esa mirada que me dice todo sin palabras. Te amo por tus pequeñas costumbres y por los instantes que compartimos sin hacer nada en particular.",
+    "Quiero que sepas que cada cosa que hago, la hago pensando en ti. Este sitio, estas páginas, estas palabras — son mi forma de decirte que eres el centro de mi universo.",
+    "Gracias por existir. Gracias por ser exactamente quien eres. Gracias por dejarme quererte."
+  ];
+
+  let typewriterDone = false;
+
+  function openEnvelope() {
+    document.getElementById('envelope').classList.add('open');
+  }
+
+  function fadeReveal(el, delay = 0) {
+    setTimeout(() => {
+      el.style.display = '';
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('visible')));
+    }, delay);
+  }
+
+  function startTypewriter() {
+    if (typewriterDone) return;
+    typewriterDone = true;
+
+    openEnvelope();
+    startPetals();
+
+    const section = document.getElementById('letterSection');
+    section.style.display = 'block';
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      section.classList.add('visible');
+      setTimeout(() => section.scrollIntoView({ behavior: 'smooth', block: 'start' }), 500);
+    }));
+
+    const body = document.getElementById('letterBody');
+    body.innerHTML = '';
+    let pIndex = 0;
+
+    function typeNext() {
+      if (pIndex >= PARAGRAPHS.length) {
+        showEnding();
+        return;
+      }
+      const p = document.createElement('p');
+      p.className = 'typewriter-text';
+      body.appendChild(p);
+      requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add('appearing')));
+      let i = 0;
+      const text = PARAGRAPHS[pIndex];
+      const iv = setInterval(() => {
+        p.textContent += text[i++];
+        if (i >= text.length) {
+          clearInterval(iv);
+          p.classList.add('done');
+          pIndex++;
+          setTimeout(typeNext, 400);
+        }
+      }, 22);
+    }
+
+    setTimeout(typeNext, 700);
+  }
+
+  function showEnding() {
+    fadeReveal(document.getElementById('letterDivider'));
+    fadeReveal(document.getElementById('letterSignature'), 200);
+    fadeReveal(document.getElementById('psCard1'), 500);
+    fadeReveal(document.getElementById('psCard2'), 850);
+  }
+
+  // Petals
+  function startPetals() {
+    const symbols = ['✿', '✦', '♡', '◇', '❀', '✾'];
+    for (let i = 0; i < 25; i++) {
+      setTimeout(() => {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+        petal.style.left = Math.random() * 100 + 'vw';
+        petal.style.color = Math.random() > 0.5 ? 'var(--accent-rose)' : 'var(--accent-lilac)';
+        petal.style.animationDuration = (Math.random() * 4 + 4) + 's';
+        petal.style.fontSize = (Math.random() * 1 + 0.6) + 'rem';
+        document.body.appendChild(petal);
+        setTimeout(() => petal.remove(), 8000);
+      }, i * 150);
+    }
+  }
+
+</script>
+</body>
+</html>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para mi wofcita</title>
+    <link rel="stylesheet" href="./main.css" />
+</head>
+<body>
+    <p id="texto-amor"></p>
+    
+    <script>
+        const frases = [
+            "te amo ",
+            "eres mi vida ",
+            "mi amor eterno ",
+            "mi corazón ",
+            "te adoro ",
+            "eres mi todo ",
+            "mi princesa hermosa ",
+            "mi cielo ",
+            "mi amor hermoso ",
+            "eres mi mundo ",
+            "te amo infinitamente ",
+            "mi tesoro ",
+            "mi reina ",
+            "mi vida entera ",
+            "eres perfecta ",
+            "mi amor verdadero ",
+            "mi estrella ",
+            "mi luz ",
+            "te necesito ",
+            "eres única ",
+            "mi sol ",
+            "mi luna ",
+            "eres mi felicidad ",
+            "mi amor bonito ",
+            "eres mi sueño ",
+            "mi ángel ",
+            "te amo con locura ",
+            "eres especial ",
+            "mi corazón late por ti ",
+            "eres mi razón de ser ",
+            "mi amor incondicional ",
+            "eres mi alegría ",
+            "mi persona favorita ",
+            "eres mi inspiración ",
+            "mi amor puro ",
+            "eres mi destino ",
+            "mi compañera ",
+            "eres mi bendición ",
+            "mi amor sincero ",
+            "eres mi refugio ",
+            "mi wofcita hermosa ",
+        ];
+        
+        let textoCompleto = "";
+        for(let i = 0; i < 20000; i++) {
+            textoCompleto += frases[i % frases.length];
+        }
+        
+        document.getElementById("texto-amor").textContent = textoCompleto;
+    </script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cartita para Danielita</title>
+  <style>
+    body {
+      font-family: 'Arial', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #fce4ec;
+    }
+    .screen {
+      display: none;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      text-align: center;
+    }
+    .active {
+      display: flex;
+    }
+    .password-screen {
+      flex-direction: column;
+    }
+    h2 {
+      font-size: clamp(0.95rem, 4vw, 1.3rem);
+      padding: 0 1.2rem;
+      line-height: 1.5;
+    }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 60px);
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .key {
+      background-color: #f8bbd0;
+      border: none;
+      border-radius: 10px;
+      font-size: 20px;
+      padding: 15px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .key:hover {
+      background-color: #f48fb1;
+    }
+    .input-display {
+      font-size: 24px;
+      margin-top: 20px;
+      letter-spacing: 8px;
+    }
+    .notepad {
+      background-color: #fff0f6;
+      border: 3px solid #f8bbd0;
+      padding: 20px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 500px;
+      text-align: left;
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      line-height: 1.6;
+    }
+    .notepad h3 {
+      margin-top: 0;
+    }
+  </style>
+</head>
+<body>
+<div id="passwordScreen" class="screen password-screen active">
+  <h2>🔒 Ingresa la contraseña (confío en que la atinarás a la primera)</h2>
+  <div class="input-display" id="inputDisplay">••••</div>
+  <div class="keypad">
+    <button class="key" onclick="enterDigit('1')">1</button>
+    <button class="key" onclick="enterDigit('2')">2</button>
+    <button class="key" onclick="enterDigit('3')">3</button>
+    <button class="key" onclick="enterDigit('4')">4</button>
+    <button class="key" onclick="enterDigit('5')">5</button>
+    <button class="key" onclick="enterDigit('6')">6</button>
+    <button class="key" onclick="enterDigit('7')">7</button>
+    <button class="key" onclick="enterDigit('8')">8</button>
+    <button class="key" onclick="enterDigit('9')">9</button>
+    <div></div>
+    <button class="key" onclick="enterDigit('0')">0</button>
+    <div></div>
+  </div>
+</div>
+<div id="notepadScreen" class="screen">
+  <div class="notepad">
+    <h3>📅 06 de Septiembre de 2025</h3>
+    <h4>💌 Mi querida Danielita</h4>
+    <p>
+      Quiero que sepas lo feliz que soy desde que empezamos a hablar. 
+      Desde que llegaste a mi vida, todo ha cambiado para mejor. 
+      Me haces sentir bien, alegre, cómodo y acompañado de una manera que nunca antes había experimentado.
+    </p>
+    <p>
+      Siento que hemos conectado de una forma única, tan rápida y tan bonita, fue coincidencia o destino? Prefiero dejarte con la duda. 
+      Al inicio pensé que ibas a ser más reservada, pero fue todo lo contrario, y no me arrepiento en absoluto.
+    </p>
+    <p>
+      No sé cómo explicarlo, pero contigo mi corazón está en paz. 
+      Eres mi alegría diaria cada vez que te veo y la razón de tantas sonrisas. 
+      Espero que tú también sientas algo parecido y que te siga gustando estar conmigo en persona.
+    </p>
+    <p>
+      Te quiero profundamente. ♥️
+    </p>
+        <p>
+      De tu Wof Wof, que siempre será tuyo. Ahora dime, me corresponde tu ‘Wof wof’? 🐾
+    </p>
+  </div>
+</div>
+<script>
+  const correctPassword = '2708';
+  let input = '';
+  function enterDigit(digit) {
+    if (input.length < 4) {
+      input += digit;
+    }
+    const display = document.getElementById('inputDisplay');
+    display.textContent = input.padEnd(4, '•');
+    if (input.length === 4) {
+      if (input === correctPassword) {
+        document.getElementById('passwordScreen').classList.remove('active');
+        document.getElementById('notepadScreen').classList.add('active');
+      } else {
+        alert('Contraseña incorecta, intenta de nuevo');
+        input = '';
+        display.textContent = '••••';
+      }
+    }
+  }
+</script>
+</body>
+</html>
