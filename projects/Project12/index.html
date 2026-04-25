@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sopa de Letras</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f0d18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      padding: 1.5rem 1rem;
+      color: #e8e0f0;
+    }
+    h1 { font-size:clamp(1.3rem,5vw,1.9rem); text-align:center; color:#e8a0bf; font-style:italic; margin-bottom:.3rem; }
+    .subtitle { text-align:center; color:#555; font-size:.83rem; margin-bottom:1.4rem; }
+
+    .layout { display:flex; gap:1.6rem; align-items:flex-start; flex-wrap:wrap; justify-content:center; }
+
+    /* Grid */
+    .grid-wrap { touch-action:none; user-select:none; }
+    .grid-row { display:flex; }
+    .cell {
+      width:  clamp(25px, 7vw, 30px);
+      height: clamp(25px, 7vw, 30px);
+      display:flex; align-items:center; justify-content:center;
+      font-size: clamp(.7rem,2.2vw,.82rem);
+      font-family: 'Courier New', monospace;
+      color: #555; cursor: pointer;
+      border: 1px solid rgba(255,255,255,.03);
+      border-radius: 4px;
+      transition: color .12s, background .12s;
+    }
+    .cell.sel  { background:rgba(232,160,191,.14); color:#e8a0bf; }
+    .cell.done { background:rgba(232,160,191,.12); color:#e8a0bf; border-color:rgba(232,160,191,.22); }
+
+    /* Word list */
+    .words-panel { min-width:130px; }
+    .words-panel h3 {
+      font-size:.72rem; letter-spacing:.18em; text-transform:uppercase;
+      color:#e8a0bf; margin-bottom:.9rem; font-family:Arial,sans-serif;
+    }
+    .word-item {
+      font-size:.82rem; color:#667; margin-bottom:.5rem;
+      transition:all .25s; letter-spacing:.06em; font-family:'Courier New',monospace;
+    }
+    .word-item.found { color:rgba(232,160,191,.55); text-decoration:line-through; }
+    .word-item .w-hint { font-size:.68rem; color:#3a3a4a; margin-left:.3rem; font-family:'Georgia',serif; font-style:italic; }
+
+    /* Win */
+    .win-box {
+      display:none; flex-direction:column; align-items:center;
+      text-align:center; gap:.9rem; padding:1.5rem 0;
+    }
+    .win-box.show { display:flex; }
+    .win-sym   { font-size:3rem; color:rgba(232,160,191,.7); }
+    .win-title { font-size:clamp(1.2rem,4vw,1.7rem); color:#e8a0bf; font-style:italic; }
+    .win-msg   { font-size:clamp(.9rem,2.5vw,1rem); color:#bbb; line-height:1.7; max-width:340px; }
+    .win-msg em { color:#e8a0bf; }
+    .btn-new {
+      padding:.6rem 1.7rem; background:transparent;
+      border:1px solid rgba(232,160,191,.35); border-radius:50px;
+      color:#e8a0bf; font-size:.82rem; cursor:pointer; font-family:inherit;
+      letter-spacing:.1em; transition:background .2s;
+    }
+    .btn-new:hover { background:rgba(232,160,191,.08); }
+
+    .counter { font-size:.7rem; color:#3a3a4a; text-align:center; margin-top:.8rem; letter-spacing:.08em; }
+    .round-label { text-align:center; color:#3a3a4a; font-size:.7rem; letter-spacing:.14em; text-transform:uppercase; margin-bottom:.5rem; }
+    .win-round   { font-size:.7rem; color:#3a3a4a; letter-spacing:.14em; text-transform:uppercase; }
+  </style>
+</head>
+<body>
+  <h1>Sopa de Letras</h1>
+  <p class="subtitle">Encuentra las palabras escondidas ♡</p>
+  <p class="round-label" id="roundLabel"></p>
+
+  <div class="layout" id="layout">
+    <div class="grid-wrap" id="gridWrap"></div>
+    <div class="words-panel">
+      <h3>Palabras</h3>
+      <div id="wordList"></div>
+      <div class="counter" id="counter"></div>
+    </div>
+  </div>
+
+  <div class="win-box" id="winBox">
+    <div class="win-sym">♡</div>
+    <div class="win-title">¡Las encontraste todas!</div>
+    <div class="win-round" id="winRound"></div>
+    <p class="win-msg" id="winMsg"></p>
+    <button class="btn-new" id="winNextBtn" onclick="nextRound()">Siguiente ronda →</button>
+    <button class="btn-new" id="winRestartBtn" onclick="newGame()">Jugar de nuevo ↺</button>
+  </div>
+
+  <script>
+    const WORD_SETS = [
+      [
+        { w:'AMOR',    hint:'lo que siento' },
+        { w:'BESO',    hint:'lo que quiero darte' },
+        { w:'TUYO',    hint:'así me siento' },
+        { w:'SIEMPRE', hint:'para siempre' },
+        { w:'DANIELA', hint:'tu nombre ♡' },
+        { w:'IGLESIA', hint:'donde nos vemos' },
+        { w:'SABADO',  hint:'el día favorito' },
+        { w:'WOFCITO', hint:'como me firmo' },
+      ],
+      [
+        { w:'CONTIGO',  hint:'donde quiero estar siempre' },
+        { w:'BONITA',   hint:'exactamente como eres' },
+        { w:'ABRAZO',   hint:'lo que necesito darte' },
+        { w:'CORAZON',  hint:'lo que te entrego' },
+        { w:'RECUERDO', hint:'lo que guardo de ti' },
+        { w:'SANFRA',   hint:'el parque que lo cambió todo' },
+        { w:'DOMINGO',  hint:'el otro día especial' },
+        { w:'QUERER',   hint:'lo que hago con todo el corazón' },
+      ],
+      [
+        { w:'TULIPAN',  hint:'la flor del primer proyecto' },
+        { w:'FELIZ',    hint:'cómo me haces sentir' },
+        { w:'PROMESA',  hint:'lo que te hago cada día' },
+        { w:'REGALO',   hint:'lo que significas para mí' },
+        { w:'MUSICA',   hint:'algo que compartimos' },
+        { w:'DIARIO',   hint:'cada día pienso en ti' },
+        { w:'ESPECIAL', hint:'así eres tú' },
+        { w:'NOVIO',    hint:'lo que soy para ti ♡' },
+      ],
+    ];
+    const SIZE = 12;
+    const DIRS = [[0,1],[1,0],[0,-1],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]];
+
+    let grid, cellEls, foundSet, startCell, ptrDown;
+    let setIdx = 0;
+    let WORD_DATA = WORD_SETS[0];
+
+    function shuffle(a) {
+      const b = [...a];
+      for (let i = b.length-1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]]; }
+      return b;
+    }
+
+    function canPlace(g, word, r, c, dr, dc) {
+      for (let i = 0; i < word.length; i++) {
+        const nr = r+dr*i, nc = c+dc*i;
+        if (nr<0||nr>=SIZE||nc<0||nc>=SIZE) return false;
+        if (g[nr][nc] && g[nr][nc] !== word[i]) return false;
+      }
+      return true;
+    }
+
+    function tryBuild() {
+      const g = Array.from({length:SIZE}, () => Array(SIZE).fill(''));
+      for (const {w} of shuffle([...WORD_DATA])) {
+        let placed = false;
+        for (let a = 0; a < 250 && !placed; a++) {
+          const [dr,dc] = DIRS[Math.floor(Math.random()*DIRS.length)];
+          const r = Math.floor(Math.random()*SIZE), c = Math.floor(Math.random()*SIZE);
+          if (canPlace(g, w, r, c, dr, dc)) {
+            for (let i = 0; i < w.length; i++) g[r+dr*i][c+dc*i] = w[i];
+            placed = true;
+          }
+        }
+        if (!placed) return null;
+      }
+      const ALPHA = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (let r = 0; r < SIZE; r++)
+        for (let c = 0; c < SIZE; c++)
+          if (!g[r][c]) g[r][c] = ALPHA[Math.floor(Math.random()*26)];
+      return g;
+    }
+
+    function buildGrid() {
+      let g = null;
+      while (!g) g = tryBuild();
+      return g;
+    }
+
+    function getPath(r1,c1,r2,c2) {
+      const dr=r2-r1, dc=c2-c1;
+      if (!dr && !dc) return null;
+      const adr=Math.abs(dr), adc=Math.abs(dc);
+      if (dr && dc && adr!==adc) return null;
+      const len=Math.max(adr,adc), sr=dr?dr/adr:0, sc=dc?dc/adc:0;
+      const path=[];
+      for (let i=0;i<=len;i++) path.push([r1+sr*i, c1+sc*i]);
+      return path;
+    }
+
+    function newGame() {
+      setIdx = 0;
+      WORD_DATA = WORD_SETS[setIdx];
+      startRound();
+    }
+
+    function nextRound() {
+      setIdx++;
+      WORD_DATA = WORD_SETS[setIdx];
+      startRound();
+    }
+
+    function startRound() {
+      document.getElementById('winBox').className = 'win-box';
+      document.getElementById('layout').style.display = '';
+      document.getElementById('roundLabel').textContent = `Ronda ${setIdx + 1} / ${WORD_SETS.length}`;
+      grid = buildGrid();
+      foundSet = new Set();
+      startCell = null; ptrDown = false;
+      renderGrid();
+      renderWordList();
+      updateCounter();
+    }
+
+    function renderGrid() {
+      const wrap = document.getElementById('gridWrap');
+      wrap.innerHTML = '';
+      cellEls = Array.from({length:SIZE}, () => Array(SIZE).fill(null));
+
+      for (let r = 0; r < SIZE; r++) {
+        const row = document.createElement('div');
+        row.className = 'grid-row';
+        for (let c = 0; c < SIZE; c++) {
+          const cell = document.createElement('div');
+          cell.className = 'cell';
+          cell.textContent = grid[r][c];
+          cell.dataset.r = r; cell.dataset.c = c;
+          row.appendChild(cell);
+          cellEls[r][c] = cell;
+        }
+        wrap.appendChild(row);
+      }
+
+      wrap.addEventListener('pointerdown', e => {
+        const el = e.target.closest('.cell');
+        if (!el) return;
+        ptrDown = true;
+        startCell = [+el.dataset.r, +el.dataset.c];
+        clearSel();
+        el.classList.add('sel');
+        wrap.setPointerCapture(e.pointerId);
+      });
+
+      wrap.addEventListener('pointermove', e => {
+        if (!ptrDown || !startCell) return;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        if (!el || !el.classList.contains('cell')) return;
+        clearSel();
+        const path = getPath(startCell[0], startCell[1], +el.dataset.r, +el.dataset.c);
+        if (path) path.forEach(([pr,pc]) => { if (cellEls[pr] && cellEls[pr][pc]) cellEls[pr][pc].classList.add('sel'); });
+      });
+
+      wrap.addEventListener('pointerup', e => {
+        if (!ptrDown || !startCell) return;
+        ptrDown = false;
+        const el = document.elementFromPoint(e.clientX, e.clientY);
+        clearSel();
+        if (el && el.classList.contains('cell')) {
+          const path = getPath(startCell[0], startCell[1], +el.dataset.r, +el.dataset.c);
+          if (path && path.length > 1) checkWord(path);
+        }
+        startCell = null;
+      });
+    }
+
+    function clearSel() {
+      document.querySelectorAll('.cell.sel').forEach(el => el.classList.remove('sel'));
+    }
+
+    function checkWord(path) {
+      const fwd = path.map(([r,c]) => grid[r][c]).join('');
+      const rev = fwd.split('').reverse().join('');
+      const match = WORD_DATA.find(({w}) => (w===fwd||w===rev) && !foundSet.has(w));
+      if (!match) return;
+      foundSet.add(match.w);
+      path.forEach(([r,c]) => { if (cellEls[r] && cellEls[r][c]) cellEls[r][c].classList.add('done'); });
+      document.getElementById('wi-'+match.w).className = 'word-item found';
+      updateCounter();
+      if (foundSet.size === WORD_DATA.length) setTimeout(showWin, 500);
+    }
+
+    function renderWordList() {
+      const el = document.getElementById('wordList');
+      el.innerHTML = '';
+      for (const {w, hint} of WORD_DATA) {
+        const d = document.createElement('div');
+        d.className = 'word-item'; d.id = 'wi-'+w;
+        d.innerHTML = w + `<span class="w-hint">${hint}</span>`;
+        el.appendChild(d);
+      }
+    }
+
+    function updateCounter() {
+      document.getElementById('counter').textContent = `${foundSet.size} / ${WORD_DATA.length} encontradas`;
+    }
+
+    function showWin() {
+      document.getElementById('layout').style.display = 'none';
+      document.getElementById('winBox').className = 'win-box show';
+      const isLast = setIdx === WORD_SETS.length - 1;
+      document.getElementById('winNextBtn').style.display = isLast ? 'none' : 'inline-block';
+      document.getElementById('winRestartBtn').style.display = isLast ? 'inline-block' : 'none';
+      document.getElementById('winRound').textContent = `Ronda ${setIdx + 1} de ${WORD_SETS.length}`;
+      const msgs = [
+        'Igual que a mí — <em>siempre me encuentras, sin importar dónde esté escondido.</em> ♡',
+        '¡La segunda ronda es tuya! <em>Nadie te busca mejor que tú.</em> ♡',
+        '¡Completaste todas las rondas! <em>Igual que lo nuestro — sin fin.</em> ♡',
+      ];
+      document.getElementById('winMsg').innerHTML = msgs[setIdx] || msgs[msgs.length - 1];
+    }
+
+    newGame();
+  </script>
+</body>
+</html>

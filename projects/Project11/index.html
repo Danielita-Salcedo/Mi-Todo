@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <link rel="icon" type="image/x-icon" href="../../assets/images/tulipanes.ico">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atrapa los Corazones</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      background: #0f0d18;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      padding: 1rem;
+      color: #e8e0f0;
+      overflow: hidden;
+      user-select: none;
+    }
+    h1 { font-size:clamp(1.3rem,5vw,1.9rem); text-align:center; color:#e8a0bf; font-style:italic; margin-bottom:.3rem; }
+    .subtitle { text-align:center; color:#555; font-size:.83rem; margin-bottom:.9rem; }
+
+    .hud {
+      display:flex; gap:2rem; margin-bottom:.7rem;
+      font-size:.78rem; letter-spacing:.12em; text-transform:uppercase;
+      color:#555; font-family:Arial,sans-serif;
+    }
+    .hud span { color:#e8a0bf; }
+
+    canvas { border:1px solid rgba(232,160,191,.13); border-radius:12px; display:block; }
+
+    .hint { font-size:.68rem; color:#3a3a4a; margin-top:.6rem; letter-spacing:.04em; text-align:center; }
+
+    .overlay {
+      position:fixed; inset:0; background:rgba(10,9,20,.93);
+      display:flex; flex-direction:column; align-items:center;
+      justify-content:center; gap:1.1rem; text-align:center; padding:2rem;
+      z-index:10;
+    }
+    .overlay.hidden { display:none; }
+    .ov-sym   { font-size:3.2rem; color:rgba(232,160,191,.7); }
+    .ov-title { font-size:clamp(1.3rem,4vw,1.8rem); color:#e8a0bf; font-style:italic; }
+    .ov-msg   { font-size:clamp(.9rem,2.5vw,1rem); color:#bbb; line-height:1.7; max-width:340px; }
+    .ov-msg em { color:#e8a0bf; }
+    .btn-play {
+      padding:.65rem 1.8rem; background:transparent;
+      border:1px solid rgba(232,160,191,.35); border-radius:50px;
+      color:#e8a0bf; font-size:.82rem; cursor:pointer; font-family:inherit;
+      letter-spacing:.1em; transition:background .2s;
+    }
+    .btn-play:hover { background:rgba(232,160,191,.08); }
+  </style>
+</head>
+<body>
+  <h1>Atrapa los Corazones</h1>
+  <p class="subtitle">No dejes caer ninguno ♡</p>
+  <div class="hud">
+    <div>Puntos: <span id="sc">0</span></div>
+    <div>Vidas: <span id="lv">♡ ♡ ♡</span></div>
+  </div>
+  <canvas id="c"></canvas>
+  <p class="hint">← → teclado · mover con el ratón · deslizar en móvil</p>
+
+  <div class="overlay" id="startOv">
+    <div class="ov-sym">♡</div>
+    <div class="ov-title">Atrapa los Corazones</div>
+    <p class="ov-msg">Mueve la cesta y atrapa los corazones que caen.<br>Tienes 3 vidas. <em>¡No dejes caer el amor!</em></p>
+    <button class="btn-play" onclick="startGame()">Jugar ♡</button>
+  </div>
+
+  <div class="overlay hidden" id="endOv">
+    <div class="ov-sym" id="endSym">♡</div>
+    <div class="ov-title" id="endTitle"></div>
+    <p class="ov-msg" id="endMsg"></p>
+    <button class="btn-play" onclick="startGame()">Jugar de nuevo ↺</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('c');
+    const ctx = canvas.getContext('2d');
+
+    const W = Math.min(340, window.innerWidth - 24);
+    const H = Math.min(460, window.innerHeight - 190);
+    canvas.width = W; canvas.height = H;
+
+    const BW = 62, BH = 16, HS = 20, MAX_LIVES = 3, BASKET_Y = H - 38;
+
+    let basket, hearts, score, lives, animId, running, keys, spawnTimer, speedMult;
+
+    function startGame() {
+      document.getElementById('startOv').classList.add('hidden');
+      document.getElementById('endOv').classList.add('hidden');
+      basket = { x: W/2 - BW/2 };
+      hearts = []; score = 0; lives = MAX_LIVES;
+      spawnTimer = 0; speedMult = 1; running = true; keys = {};
+      updateHUD();
+      cancelAnimationFrame(animId);
+      loop();
+    }
+
+    function loop() {
+      if (!running) return;
+      update(); draw();
+      animId = requestAnimationFrame(loop);
+    }
+
+    function update() {
+      if (keys.left)  basket.x = Math.max(0, basket.x - 6);
+      if (keys.right) basket.x = Math.min(W - BW, basket.x + 6);
+
+      spawnTimer++;
+      const interval = Math.max(32, 78 - Math.floor(score / 7) * 4);
+      if (spawnTimer >= interval) {
+        spawnTimer = 0;
+        hearts.push({
+          x: HS + Math.random() * (W - HS * 2),
+          y: -HS,
+          vy: (1.4 + Math.random() * 1.6) * speedMult,
+          size: HS * (.82 + Math.random() * .36),
+          color: Math.random() < .18 ? '#c9a8e0' : '#e8a0bf'
+        });
+        speedMult = 1 + score * .014;
+      }
+
+      for (let i = hearts.length - 1; i >= 0; i--) {
+        const h = hearts[i];
+        h.y += h.vy;
+
+        if (h.y + h.size * .5 >= BASKET_Y && h.y - h.size * .5 <= BASKET_Y + BH &&
+            h.x >= basket.x - 9 && h.x <= basket.x + BW + 9) {
+          hearts.splice(i, 1); score++; updateHUD(); continue;
+        }
+        if (h.y > H + HS) {
+          hearts.splice(i, 1); lives--; updateHUD();
+          if (lives <= 0) { endGame(); return; }
+        }
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = 'rgba(255,255,255,.012)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 40) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+      for (let y = 0; y < H; y += 40) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (const h of hearts) {
+        ctx.globalAlpha = .88;
+        ctx.fillStyle = h.color;
+        ctx.font = `${h.size * 2}px serif`;
+        ctx.fillText('♡', h.x, h.y);
+      }
+      ctx.globalAlpha = 1;
+
+      ctx.save();
+      ctx.strokeStyle = 'rgba(232,160,191,.78)';
+      ctx.lineWidth = 2; ctx.lineJoin = 'round';
+      ctx.shadowColor = 'rgba(232,160,191,.25)'; ctx.shadowBlur = 6;
+      ctx.beginPath();
+      ctx.moveTo(basket.x + 7, BASKET_Y);
+      ctx.lineTo(basket.x, BASKET_Y + BH);
+      ctx.lineTo(basket.x + BW, BASKET_Y + BH);
+      ctx.lineTo(basket.x + BW - 7, BASKET_Y);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function updateHUD() {
+      document.getElementById('sc').textContent = score;
+      let lv = '';
+      for (let i = 0; i < MAX_LIVES; i++) lv += (i < lives ? '♡' : '♦') + ' ';
+      document.getElementById('lv').textContent = lv.trim();
+    }
+
+    function endGame() {
+      running = false; cancelAnimationFrame(animId);
+      const tiers = [
+        { max: 8,  sym:'♦', title:'¡Lo intentaste!',    msg:`Atrapaste <em>${score}</em> corazones. El mío siempre va a ser tuyo de todos modos. ♡` },
+        { max: 22, sym:'♡', title:'¡Bien hecho!',       msg:`<em>${score}</em> corazones — casi tantos como te doy yo a ti cada día. ♡` },
+        { max: 45, sym:'✦', title:'¡Increíble!',        msg:`¡<em>${score}</em> corazones! Así los atrapa ella — sin esfuerzo. ♡` },
+        { max: Infinity, sym:'✿', title:'¡Eres perfecta!', msg:`<em>${score}</em> corazones. No me sorprende — ya tienes práctica con el mío. ♡` },
+      ];
+      const t = tiers.find(t => score <= t.max);
+      document.getElementById('endSym').textContent = t.sym;
+      document.getElementById('endTitle').textContent = t.title;
+      document.getElementById('endMsg').innerHTML = t.msg;
+      document.getElementById('endOv').classList.remove('hidden');
+    }
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft'  || e.key === 'a') { keys.left  = true; e.preventDefault(); }
+      if (e.key === 'ArrowRight' || e.key === 'd') { keys.right = true; e.preventDefault(); }
+    });
+    document.addEventListener('keyup', e => {
+      if (e.key === 'ArrowLeft'  || e.key === 'a') keys.left  = false;
+      if (e.key === 'ArrowRight' || e.key === 'd') keys.right = false;
+    });
+
+    function moveTo(clientX) {
+      if (!running) return;
+      const rect = canvas.getBoundingClientRect();
+      basket.x = Math.max(0, Math.min(W - BW, clientX - rect.left - BW / 2));
+    }
+    canvas.addEventListener('mousemove', e => moveTo(e.clientX));
+    canvas.addEventListener('touchmove', e => { e.preventDefault(); moveTo(e.touches[0].clientX); }, { passive: false });
+  </script>
+</body>
+</html>
