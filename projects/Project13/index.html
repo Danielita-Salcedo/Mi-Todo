@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Encuentra a Wofcito 🐾</title>
+  <link rel="icon" href="../../assets/images/tulipanes.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --rose: #e8a0bf;
+      --lilac: #c9a8e0;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: var(--bg);
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* ── PARTICLES ── */
+    #particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+    .particle {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0%   { transform: translateY(100vh) scale(0); opacity: 0; }
+      10%  { opacity: 0.5; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-40px) scale(1); opacity: 0; }
+    }
+
+    /* ── SCREENS ── */
+    .screen {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      text-align: center;
+      padding: 20px;
+      position: relative;
+      z-index: 1;
+    }
+    .screen.active { display: flex; }
+
+    /* ── START SCREEN ── */
+    #start-screen .title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2rem, 6vw, 3.6rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--rose), var(--lilac));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    #start-screen .subtitle {
+      color: rgba(255,255,255,0.6);
+      font-size: 0.95rem;
+      max-width: 380px;
+      line-height: 1.6;
+    }
+
+    .diff-grid {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .diff-btn {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(232,160,191,0.25);
+      border-radius: 18px;
+      padding: 22px 24px;
+      cursor: pointer;
+      transition: all 0.25s;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      text-align: center;
+      min-width: 120px;
+    }
+    .diff-btn:hover {
+      background: rgba(232,160,191,0.12);
+      border-color: var(--rose);
+      transform: translateY(-5px);
+      box-shadow: 0 10px 30px rgba(232,160,191,0.15);
+    }
+    .diff-icon   { font-size: 2rem; margin-bottom: 8px; }
+    .diff-name   { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; font-weight: 600; color: var(--rose); }
+    .diff-desc   { font-size: 0.75rem; color: rgba(255,255,255,0.45); margin-top: 5px; line-height: 1.5; }
+
+    .hint-text { font-size: 0.78rem; color: rgba(255,255,255,0.28); }
+
+    /* ── GAME SCREEN ── */
+    .hud {
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      font-size: 1rem;
+      color: var(--rose);
+    }
+    .hud strong { color: #fff; }
+    .hud .exit-btn {
+      background: none;
+      border: 1px solid rgba(255,255,255,0.18);
+      color: rgba(255,255,255,0.45);
+      padding: 4px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.8rem;
+      font-family: 'DM Sans', sans-serif;
+      transition: all 0.2s;
+    }
+    .hud .exit-btn:hover { border-color: rgba(255,255,255,0.4); color: rgba(255,255,255,0.7); }
+
+    #maze-canvas {
+      border-radius: 12px;
+      border: 1px solid rgba(232,160,191,0.18);
+      box-shadow: 0 0 50px rgba(232,160,191,0.08);
+      display: block;
+    }
+
+    /* ── MOBILE D-PAD ── */
+    .dpad {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+    }
+    .dpad-row { display: flex; gap: 4px; }
+    .dpad-btn {
+      width: 52px; height: 52px;
+      background: rgba(232,160,191,0.08);
+      border: 1px solid rgba(232,160,191,0.25);
+      border-radius: 12px;
+      font-size: 1.4rem;
+      cursor: pointer;
+      color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background 0.1s;
+      touch-action: manipulation;
+    }
+    .dpad-btn:active { background: rgba(232,160,191,0.25); }
+    @media (max-width: 600px) {
+      .dpad { display: flex; }
+      .controls-hint { display: none; }
+    }
+
+    /* ── WIN / LOSE SCREEN ── */
+    #result-screen .big-emoji { font-size: 4rem; }
+    #result-screen .result-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.8rem, 5vw, 3.2rem);
+      font-weight: 700;
+      background: linear-gradient(135deg, #f4c8dd, var(--lilac));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    #result-screen .result-msg { color: rgba(255,255,255,0.65); font-size: 0.95rem; }
+    #result-screen .score-line { color: var(--rose); font-size: 1.1rem; margin-top: 2px; }
+    .btn-row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
+    .btn-romantic {
+      background: linear-gradient(135deg, var(--rose), var(--lilac));
+      color: #0a0a0f;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-romantic:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(232,160,191,0.35); }
+    .btn-ghost {
+      background: rgba(255,255,255,0.07);
+      color: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.18);
+      padding: 12px 30px;
+      border-radius: 50px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.25s;
+    }
+    .btn-ghost:hover { background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.35); }
+  </style>
+</head>
+<body>
+
+<div id="particles"></div>
+
+<!-- ═══════════ START SCREEN ═══════════ -->
+<div id="start-screen" class="screen active">
+  <div style="font-size:3.5rem; line-height:1;">🐾</div>
+  <div class="title">Encuentra a Wofcito</div>
+  <p class="subtitle">
+    Dani debe recorrer el laberinto, recoger las piernitas de KFC 🍗 y llegar hasta Wofcito 🐶.<br>
+    Elige tu dificultad:
+  </p>
+
+  <div class="diff-grid">
+    <button class="diff-btn" onclick="startGame('easy')">
+      <div class="diff-icon">🌸</div>
+      <div class="diff-name">Fácil</div>
+      <div class="diff-desc">Laberinto pequeño<br>Sin límite de tiempo</div>
+    </button>
+    <button class="diff-btn" onclick="startGame('medium')">
+      <div class="diff-icon">🌹</div>
+      <div class="diff-name">Medio</div>
+      <div class="diff-desc">Laberinto mediano<br>⏱ 120 segundos</div>
+    </button>
+    <button class="diff-btn" onclick="startGame('hard')">
+      <div class="diff-icon">🔥</div>
+      <div class="diff-name">Difícil</div>
+      <div class="diff-desc">Laberinto grande<br>⏱ 90 segundos</div>
+    </button>
+  </div>
+
+  <p class="hint-text">Flechas del teclado / WASD · también puedes deslizar en móvil</p>
+</div>
+
+<!-- ═══════════ GAME SCREEN ═══════════ -->
+<div id="game-screen" class="screen">
+  <div class="hud">
+    <div>🍗 <strong id="score-val">0</strong> pts</div>
+    <div>⏱ <strong id="timer-val">--</strong></div>
+    <button class="exit-btn" onclick="goHome()">✕ salir</button>
+  </div>
+  <canvas id="maze-canvas"></canvas>
+  <p class="controls-hint" style="font-size:0.78rem;color:rgba(255,255,255,0.3);">
+    ⬆️⬇️⬅️➡️ · W A S D · desliza en móvil
+  </p>
+  <div class="dpad">
+    <div class="dpad-row"><button class="dpad-btn" id="btn-up">⬆️</button></div>
+    <div class="dpad-row">
+      <button class="dpad-btn" id="btn-left">⬅️</button>
+      <button class="dpad-btn" id="btn-down">⬇️</button>
+      <button class="dpad-btn" id="btn-right">➡️</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESULT SCREEN ═══════════ -->
+<div id="result-screen" class="screen">
+  <div class="big-emoji" id="result-emoji">🎉</div>
+  <div class="result-title" id="result-title">¡Encontraste a Wofcito!</div>
+  <p class="result-msg" id="result-msg">¡Lo lograste, Dani! 💕</p>
+  <p class="score-line">🍗 Puntuación: <strong id="final-score">0</strong> pts</p>
+  <div class="btn-row">
+    <button class="btn-romantic" id="play-again-btn" onclick="replayGame()">Jugar de nuevo</button>
+    <button class="btn-ghost" onclick="goHome()">Cambiar dificultad</button>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════
+//  CONFIG
+// ══════════════════════════════════════
+const CONFIGS = {
+  easy:   { cols: 11, rows: 11, timeLimit: 0,   kfc: 5,  bonus: 0   },
+  medium: { cols: 17, rows: 17, timeLimit: 120, kfc: 10, bonus: 3   },
+  hard:   { cols: 25, rows: 25, timeLimit: 90,  kfc: 15, bonus: 5   }
+};
+
+const WIN_MSGS = [
+  '¡Lo lograste, Dani! Wofcito te estaba esperando 💕',
+  '¡Llegaste hasta él! Wofcito está tan feliz 🐾❤️',
+  '¡Eres increíble, Dani! Wofcito te ama mucho 💖',
+  '¡Juntos de nuevo! Wofcito nunca lo dudó 🐶💞'
+];
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentDiff = 'easy';
+let maze, player, kfcItems, score, timeLeft, timerInterval;
+let gameRunning = false;
+
+// ══════════════════════════════════════
+//  MAZE GENERATION (DFS backtracker)
+// ══════════════════════════════════════
+function buildMaze(cols, rows) {
+  const cells = Array.from({ length: rows * cols }, (_, i) => ({
+    r: Math.floor(i / cols),
+    c: i % cols,
+    walls: { top: true, right: true, bottom: true, left: true },
+    visited: false
+  }));
+
+  function cell(r, c) {
+    if (r < 0 || r >= rows || c < 0 || c >= cols) return null;
+    return cells[r * cols + c];
+  }
+
+  const DIRS = [
+    { dr: -1, dc:  0, w: 'top',    ow: 'bottom' },
+    { dr:  0, dc:  1, w: 'right',  ow: 'left'   },
+    { dr:  1, dc:  0, w: 'bottom', ow: 'top'    },
+    { dr:  0, dc: -1, w: 'left',   ow: 'right'  }
+  ];
+
+  const stack = [cells[0]];
+  cells[0].visited = true;
+
+  while (stack.length) {
+    const cur = stack[stack.length - 1];
+    const nbrs = DIRS
+      .map(d => ({ nb: cell(cur.r + d.dr, cur.c + d.dc), d }))
+      .filter(({ nb }) => nb && !nb.visited);
+
+    if (nbrs.length) {
+      const { nb, d } = nbrs[Math.floor(Math.random() * nbrs.length)];
+      cur.walls[d.w] = false;
+      nb.walls[d.ow] = false;
+      nb.visited = true;
+      stack.push(nb);
+    } else {
+      stack.pop();
+    }
+  }
+  return { cells, cols, rows };
+}
+
+// ══════════════════════════════════════
+//  CANVAS / DRAW
+// ══════════════════════════════════════
+const canvas = document.getElementById('maze-canvas');
+const ctx    = canvas.getContext('2d');
+
+function cellSize(cols, rows) {
+  const maxW = Math.min(window.innerWidth  - 40, 560);
+  const maxH = Math.min(window.innerHeight - 210, 560);
+  return Math.floor(Math.min(maxW / cols, maxH / rows));
+}
+
+function draw() {
+  const { cols, rows } = maze;
+  const cs = cellSize(cols, rows);
+  canvas.width  = cols * cs;
+  canvas.height = rows * cs;
+
+  // Backdrop
+  ctx.fillStyle = '#0c0c14';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Goal glow
+  const gc = cols - 1, gr = rows - 1;
+  const gx = gc * cs, gy = gr * cs;
+  const grd = ctx.createRadialGradient(gx + cs / 2, gy + cs / 2, 0, gx + cs / 2, gy + cs / 2, cs * 1.2);
+  grd.addColorStop(0, 'rgba(232,160,191,0.35)');
+  grd.addColorStop(1, 'rgba(232,160,191,0)');
+  ctx.fillStyle = grd;
+  ctx.fillRect(gx - cs, gy - cs, cs * 3, cs * 3);
+
+  // Walls
+  const wallW = Math.max(1, Math.round(cs * 0.07));
+  ctx.strokeStyle = 'rgba(201,168,224,0.55)';
+  ctx.lineWidth   = wallW;
+  ctx.lineCap     = 'round';
+
+  maze.cells.forEach(({ r, c, walls }) => {
+    const x = c * cs, y = r * cs;
+    ctx.beginPath();
+    if (walls.top)    { ctx.moveTo(x,    y);    ctx.lineTo(x+cs, y);    }
+    if (walls.right)  { ctx.moveTo(x+cs, y);    ctx.lineTo(x+cs, y+cs); }
+    if (walls.bottom) { ctx.moveTo(x,    y+cs); ctx.lineTo(x+cs, y+cs); }
+    if (walls.left)   { ctx.moveTo(x,    y);    ctx.lineTo(x,    y+cs); }
+    ctx.stroke();
+  });
+
+  // Wofcito
+  const ws = Math.max(12, cs * 0.68);
+  ctx.font = `${ws}px serif`;
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('🐶', gx + cs / 2, gy + cs / 2);
+
+  // KFC legs
+  const ks = Math.max(10, cs * 0.58);
+  ctx.font = `${ks}px serif`;
+  kfcItems.forEach(item => {
+    if (!item.collected) {
+      ctx.fillText('🍗', item.c * cs + cs / 2, item.r * cs + cs / 2);
+    }
+  });
+
+  // Player (Dani)
+  const px = player.c * cs + cs / 2;
+  const py = player.r * cs + cs / 2;
+  const pr = cs * 0.33;
+
+  // Outer glow
+  const pglow = ctx.createRadialGradient(px, py, 0, px, py, pr * 2.2);
+  pglow.addColorStop(0, 'rgba(232,160,191,0.45)');
+  pglow.addColorStop(1, 'rgba(232,160,191,0)');
+  ctx.fillStyle = pglow;
+  ctx.beginPath(); ctx.arc(px, py, pr * 2.2, 0, Math.PI * 2); ctx.fill();
+
+  // Dani emoji
+  const ds = Math.max(12, cs * 0.68);
+  ctx.font = `${ds}px serif`;
+  ctx.textAlign    = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('👧', px, py);
+}
+
+// ══════════════════════════════════════
+//  MOVEMENT
+// ══════════════════════════════════════
+const WALL_FOR_DIR = { top: 'top', bottom: 'bottom', left: 'left', right: 'right' };
+const DELTA = { top: [-1,0], bottom: [1,0], left: [0,-1], right: [0,1] };
+
+function movePlayer(dir) {
+  if (!gameRunning) return;
+  const { r, c } = player;
+  const cell = maze.cells[r * maze.cols + c];
+  if (cell.walls[WALL_FOR_DIR[dir]]) return;
+
+  const [dr, dc] = DELTA[dir];
+  player.r = r + dr;
+  player.c = c + dc;
+
+  // Collect KFC
+  kfcItems.forEach(item => {
+    if (!item.collected && item.r === player.r && item.c === player.c) {
+      item.collected = true;
+      score += 10;
+      document.getElementById('score-val').textContent = score;
+    }
+  });
+
+  // Check win
+  if (player.r === maze.rows - 1 && player.c === maze.cols - 1) {
+    endGame(true);
+    return;
+  }
+
+  draw();
+}
+
+// ══════════════════════════════════════
+//  TIMER
+// ══════════════════════════════════════
+function startTimer(limit) {
+  const el = document.getElementById('timer-val');
+  if (!limit) { el.textContent = '∞'; return; }
+  timeLeft = limit;
+  el.textContent = timeLeft + 's';
+  el.style.color = '#fff';
+  timerInterval = setInterval(() => {
+    timeLeft--;
+    el.textContent = timeLeft + 's';
+    if (timeLeft <= 15) el.style.color = '#ff6b6b';
+    if (timeLeft <= 0)  { clearInterval(timerInterval); endGame(false); }
+  }, 1000);
+}
+
+// ══════════════════════════════════════
+//  GAME FLOW
+// ══════════════════════════════════════
+function startGame(diff) {
+  currentDiff = diff;
+  const cfg = CONFIGS[diff];
+
+  clearInterval(timerInterval);
+  gameRunning = false;
+
+  maze   = buildMaze(cfg.cols, cfg.rows);
+  player = { r: 0, c: 0 };
+  score  = 0;
+  document.getElementById('score-val').textContent = '0';
+
+  // Scatter KFC legs
+  kfcItems = [];
+  const used = new Set(['0,0', `${cfg.rows-1},${cfg.cols-1}`]);
+  let tries = 0;
+  while (kfcItems.length < cfg.kfc && tries < 2000) {
+    const r = Math.floor(Math.random() * cfg.rows);
+    const c = Math.floor(Math.random() * cfg.cols);
+    const k = `${r},${c}`;
+    if (!used.has(k)) { used.add(k); kfcItems.push({ r, c, collected: false }); }
+    tries++;
+  }
+
+  showScreen('game-screen');
+  gameRunning = true;
+  draw();
+  startTimer(cfg.timeLimit);
+}
+
+function replayGame() { startGame(currentDiff); }
+
+function endGame(won) {
+  gameRunning = false;
+  clearInterval(timerInterval);
+
+  // Time bonus
+  const cfg = CONFIGS[currentDiff];
+  if (won && cfg.timeLimit) score += timeLeft * cfg.bonus;
+
+  document.getElementById('final-score').textContent = score;
+
+  if (won) {
+    document.getElementById('result-emoji').textContent = '🎉';
+    document.getElementById('result-title').textContent = '¡Encontraste a Wofcito!';
+    document.getElementById('result-msg').textContent   = WIN_MSGS[Math.floor(Math.random() * WIN_MSGS.length)];
+  } else {
+    document.getElementById('result-emoji').textContent = '😢';
+    document.getElementById('result-title').textContent = '¡Se acabó el tiempo!';
+    document.getElementById('result-msg').textContent   = '¡Casi lo logras, Dani! Wofcito te espera...';
+  }
+
+  showScreen('result-screen');
+}
+
+function goHome() {
+  gameRunning = false;
+  clearInterval(timerInterval);
+  showScreen('start-screen');
+}
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ══════════════════════════════════════
+//  KEYBOARD
+// ══════════════════════════════════════
+const KEY_DIR = {
+  ArrowUp: 'top', KeyW: 'top', w: 'top',
+  ArrowDown: 'bottom', KeyS: 'bottom', s: 'bottom',
+  ArrowLeft: 'left', KeyA: 'left', a: 'left',
+  ArrowRight: 'right', KeyD: 'right', d: 'right'
+};
+
+document.addEventListener('keydown', e => {
+  const dir = KEY_DIR[e.code] || KEY_DIR[e.key];
+  if (dir) { e.preventDefault(); movePlayer(dir); }
+});
+
+// ══════════════════════════════════════
+//  MOBILE D-PAD
+// ══════════════════════════════════════
+document.getElementById('btn-up').addEventListener('click',    () => movePlayer('top'));
+document.getElementById('btn-down').addEventListener('click',  () => movePlayer('bottom'));
+document.getElementById('btn-left').addEventListener('click',  () => movePlayer('left'));
+document.getElementById('btn-right').addEventListener('click', () => movePlayer('right'));
+
+// ══════════════════════════════════════
+//  TOUCH SWIPE
+// ══════════════════════════════════════
+let tx0 = 0, ty0 = 0;
+canvas.addEventListener('touchstart', e => { tx0 = e.touches[0].clientX; ty0 = e.touches[0].clientY; e.preventDefault(); }, { passive: false });
+canvas.addEventListener('touchend',   e => {
+  const dx = e.changedTouches[0].clientX - tx0;
+  const dy = e.changedTouches[0].clientY - ty0;
+  if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+  e.preventDefault();
+  if (Math.abs(dx) > Math.abs(dy)) movePlayer(dx > 0 ? 'right' : 'left');
+  else                              movePlayer(dy > 0 ? 'bottom' : 'top');
+}, { passive: false });
+
+// ══════════════════════════════════════
+//  RESIZE
+// ══════════════════════════════════════
+window.addEventListener('resize', () => { if (gameRunning) draw(); });
+
+// ══════════════════════════════════════
+//  BACKGROUND PARTICLES
+// ══════════════════════════════════════
+(function() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 18; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const sz = Math.random() * 4 + 2;
+    p.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      left:${Math.random()*100}%;
+      background:${Math.random()>.5 ? '#e8a0bf' : '#c9a8e0'};
+      animation-duration:${9 + Math.random()*13}s;
+      animation-delay:${Math.random()*12}s;
+    `;
+    container.appendChild(p);
+  }
+})();
+</script>
+</body>
+</html>
